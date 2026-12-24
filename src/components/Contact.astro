@@ -1,7 +1,9 @@
 ---
 import { person, contact } from '../data/profile';
+import Wheel from './Wheel.astro';
 ---
 <section class="contact" id="contact">
+  <div class="contact__wheel"><Wheel /></div>
   <div class="wrap" data-reveal>
     <p class="contact__tag mono"><span>06</span>Contact</p>
     <h2>{contact.heading}</h2>
@@ -46,6 +48,10 @@ import { person, contact } from '../data/profile';
   .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   .contact { padding: clamp(4rem, 10vw, 8rem) 0; background: var(--cobalt); color: #fff; border-block: 2px solid var(--edge);
     background-image: repeating-linear-gradient(90deg, #0000 0 22px, #00000018 22px 26px); }
+  .contact { position: relative; overflow: clip; }
+  .contact > .wrap { position: relative; }
+  .contact__wheel { position: absolute; right: clamp(-9rem, -6vw, -4rem); top: 50%; width: clamp(16rem, 38vw, 34rem); margin-top: calc(clamp(16rem, 38vw, 34rem) / -2); color: #fff; opacity: .16; }
+  .contact__wheel :global(.wheel) { display: block; width: 100%; transform: rotate(calc(var(--p, 0) * 2turn)); }
   .contact__tag { display: inline-flex; align-items: center; gap: .6rem; font-size: .78rem; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; }
   .contact__tag span { display: inline-grid; place-items: center; min-width: 34px; height: 26px; background: #fff; color: #15120f; border-radius: 4px; }
   h2 { margin-top: 1rem; font-size: clamp(2.6rem, 8vw, 6.5rem); font-weight: 800; letter-spacing: -0.045em; line-height: .92; }

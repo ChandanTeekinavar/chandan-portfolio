@@ -28,6 +28,31 @@ export const metrics = [
   { value: 'Zero', label: 'data loss on failover' },
 ];
 
+/**
+ * The scroll scene under the hero: a crane loads containers onto a ship, then it sails.
+ * Each step is shown while that part of the scene plays.
+ */
+export const voyage = {
+  title: 'From container to cluster to production.',
+  steps: [
+    { name: 'Package', text: 'Every service goes into a container. The Docker images I optimized are 40% smaller on average.' },
+    { name: 'Schedule', text: 'Kubernetes places each container on a node. I run EKS, AKS, GKE, K3s and Talos clusters at 99.9% uptime.' },
+    { name: 'Ship', text: 'GitOps with FluxCD takes it to production: zero-touch deployments and 60% faster releases.' },
+  ],
+  // Labels painted on the containers that get loaded. Keep them short.
+  cargo: [
+    { label: 'DOCKER', group: 'cloud' },
+    { label: 'HELM', group: 'delivery' },
+    { label: 'CILIUM', group: 'platform' },
+    { label: 'FLUXCD', group: 'delivery' },
+    { label: 'POSTGRES', group: 'data' },
+    { label: 'GRAFANA', group: 'observability' },
+    { label: 'VALKEY', group: 'data' },
+    { label: 'LOKI', group: 'observability' },
+    { label: 'TERRAFORM', group: 'delivery' },
+  ],
+};
+
 export const about = [
   'DevOps Engineer with 3 years of experience delivering cloud-native platforms for clients across AWS, GCP, Azure and self-hosted Kubernetes.',
   'I designed a next-generation Kubernetes platform with Cilium CNI, Gateway API, CloudNativePG and IPv6-ready networking.',

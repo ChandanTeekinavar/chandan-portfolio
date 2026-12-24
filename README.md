@@ -4,6 +4,8 @@ Personal portfolio of **Chandan M Teekinavar**, DevOps Engineer.
 
 The hero is a container yard: every tool I work with is a shipping container that a gantry crane drops into a pile. Visitors can grab and throw the containers, and selecting one shows what I did with that tool.
 
+Below the hero, a scroll-driven scene shows how I ship: a crane loads the containers onto a ship named Kubernetes, node by node, and the ship sails to production. A small cargo ship in the navigation bar tracks how far down the page you are.
+
 ## Stack
 
 | Part | Choice | Why |
@@ -47,6 +49,7 @@ All text on the site lives in one file: [`src/data/profile.ts`](src/data/profile
 |---|---|
 | Name, role, tagline, email, links | `person` |
 | The four results under the hero | `metrics` |
+| The ship scene: its three steps and the container labels | `voyage` |
 | About paragraphs | `about` |
 | Containers in the yard and what each one says | `stack` |
 | Skill groups | `skills` |

@@ -20,6 +20,7 @@ import { person, nav } from '../data/profile';
     </button>
   </div>
   <span class="progress" aria-hidden="true"></span>
+  <svg class="boat" viewBox="0 0 40 22" aria-hidden="true"><path d="M2 12h36l-5 9H6z" /><rect x="9" y="5" width="8" height="7" /><rect x="18" y="5" width="8" height="7" class="b2" /><rect x="13" y="-1" width="8" height="6" class="b3" /></svg>
 </header>
 
 <script>
@@ -29,6 +30,16 @@ import { person, nav } from '../data/profile';
     root.dataset.theme = next;
     try { localStorage.setItem('theme', next); } catch {}
   });
+
+  // Scroll progress, 0 to 1, shared with CSS as --p.
+  let raf = 0;
+  const progress = () => {
+    raf = 0;
+    const max = root.scrollHeight - window.innerHeight;
+    root.style.setProperty('--p', max > 0 ? (window.scrollY / max).toFixed(4) : '0');
+  };
+  window.addEventListener('scroll', () => { if (!raf) raf = requestAnimationFrame(progress); }, { passive: true });
+  progress();
 
   const menu = document.getElementById('menu-toggle');
   const nav = document.getElementById('site-nav');
@@ -66,12 +77,13 @@ import { person, nav } from '../data/profile';
   .icon svg { width: 20px; height: 20px; }
   .menu { display: none; }
 
-  /* Scroll progress along the bottom edge of the bar, where the browser supports it. */
-  .progress { position: absolute; left: 0; bottom: -2px; height: 4px; width: 100%; background: var(--orange); transform-origin: 0 50%; transform: scaleX(0); }
-  @supports (animation-timeline: scroll()) {
-    .progress { animation: grow linear both; animation-timeline: scroll(root); }
-    @keyframes grow { to { transform: scaleX(1); } }
-  }
+  /* Scroll progress: an orange wake along the bottom edge, with a small cargo ship at its head. */
+  .progress { position: absolute; left: 0; bottom: -2px; height: 4px; width: 100%; background: var(--orange); transform-origin: 0 50%; transform: scaleX(var(--p, 0)); }
+  .boat { position: absolute; left: 0; bottom: -6px; width: 34px; height: 19px; overflow: visible; transform: translateX(calc(var(--p, 0) * (100vw - 34px))); pointer-events: none; }
+  .boat path { fill: var(--cobalt); stroke: var(--edge); stroke-width: 2; stroke-linejoin: round; }
+  .boat rect { fill: var(--orange); stroke: var(--edge); stroke-width: 2; }
+  .boat .b2 { fill: var(--yellow); }
+  .boat .b3 { fill: var(--green); }
 
   @media (max-width: 760px) {
     .menu { display: grid; }

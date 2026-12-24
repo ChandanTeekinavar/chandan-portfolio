@@ -1,0 +1,14 @@
+---
+// A ship's wheel with seven spokes: the helm, which is what "Kubernetes" means.
+const spokes = Array.from({ length: 7 }, (_, i) => {
+  const a = (i / 7) * Math.PI * 2 - Math.PI / 2;
+  return { x1: Math.cos(a) * 8, y1: Math.sin(a) * 8, x2: Math.cos(a) * 44, y2: Math.sin(a) * 44 };
+});
+---
+<svg class="wheel" viewBox="-50 -50 100 100" aria-hidden="true">
+  <g fill="none" stroke="currentColor" stroke-linecap="round">
+    {spokes.map((s) => <line x1={s.x1} y1={s.y1} x2={s.x2} y2={s.y2} stroke-width="6" />)}
+    <circle r="30" stroke-width="7" />
+    <circle r="9" stroke-width="6" />
+  </g>
+</svg>

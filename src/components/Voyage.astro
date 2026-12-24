@@ -1,0 +1,241 @@
+---
+import { voyage } from '../data/profile';
+import Wheel from './Wheel.astro';
+
+const BAY_X = [325, 445, 565];
+const cargo = voyage.cargo.map((c, i) => ({
+  ...c,
+  ex: BAY_X[i % 3],                       // spread across the nodes first, like a scheduler
+  ey: 383 - Math.floor(i / 3) * 34,
+}));
+const spokes = Array.from({ length: 7 }, (_, i) => {
+  const a = (i / 7) * Math.PI * 2 - Math.PI / 2;
+  return { x: Math.cos(a) * 21, y: Math.sin(a) * 21 };
+});
+---
+<section class="voyage" id="voyage" aria-labelledby="voyage-title">
+  <div class="voyage__stick">
+    <div class="wrap voyage__grid">
+      <div class="voyage__text">
+        <p class="vtag mono"><span class="vtag__wheel"><Wheel /></span>How I ship</p>
+        <h2 id="voyage-title">{voyage.title}</h2>
+        <ol class="steps">
+          {voyage.steps.map((s, i) => (
+            <li class="step" data-step={i}>
+              <p class="step__name mono"><span>{String(i + 1).padStart(2, '0')}</span>{s.name}</p>
+              <p class="step__text">{s.text}</p>
+            </li>
+          ))}
+        </ol>
+        <p class="count mono" aria-hidden="true"><b id="voyage-count">{cargo.length}</b> / {cargo.length} containers on board</p>
+      </div>
+
+      <div class="voyage__scene" aria-hidden="true">
+        <svg viewBox="0 0 720 560" id="voyage-svg">
+          <!-- sky -->
+          <circle class="sun" cx="640" cy="78" r="34" />
+          <g class="cloud"><rect x="300" y="36" width="120" height="26" rx="13" /><rect x="330" y="20" width="60" height="26" rx="13" /></g>
+          <g class="cloud cloud--2"><rect x="470" y="150" width="90" height="20" rx="10" /></g>
+
+          <!-- ship: the cluster -->
+          <g id="voyage-ship">
+            <path class="hull" d="M168 400H646L714 388L668 500H200Z" />
+            <path class="hull__stripe" d="M176 430H696" />
+            <text class="hull__name" x="232" y="462">KUBERNETES</text>
+            {BAY_X.map((x, i) => (
+              <g>
+                <path class="bay" d={`M${x - 55} 400V296M${x + 55} 400V296`} />
+                <text class="bay__name" x={x} y="420" text-anchor="middle">node-{i + 1}</text>
+              </g>
+            ))}
+            <rect class="bridge" x="178" y="296" width="74" height="104" rx="4" />
+            <rect class="bridge__win" x="188" y="306" width="54" height="14" rx="2" />
+            <rect class="funnel" x="196" y="262" width="26" height="34" />
+            <g transform="translate(215 356)">
+              <g id="voyage-wheel" class="helm">
+                {spokes.map((s) => <line x1="0" y1="0" x2={s.x} y2={s.y} />)}
+                <circle r="14" /><circle r="4" class="helm__hub" />
+              </g>
+            </g>
+          </g>
+
+          <!-- cargo: drawn in its loaded position, moved by the script -->
+          <g id="voyage-cargo">
+            {cargo.map((c) => (
+              <g class={`cg cg--${c.group}`} data-ex={c.ex} data-ey={c.ey} transform={`translate(${c.ex} ${c.ey})`}>
+                <rect x="-50" y="-17" width="100" height="34" rx="3" />
+                <path d="M-36 -17V17M-24 -17V17M-12 -17V17M0 -17V17M12 -17V17M24 -17V17M38 -17V17" />
+                <text y="5" text-anchor="middle">{c.label}</text>
+              </g>
+            ))}
+          </g>
+
+          <!-- quay and ship-to-shore crane -->
+          <rect class="quay" x="-10" y="400" width="160" height="180" />
+          <path class="quay__edge" d="M-10 400H150" />
+          <g class="crane">
+            <path d="M24 400V96M126 400V96M126 96L126 44M126 44L24 96M126 44L640 96" class="crane__frame" />
+            <rect class="crane__beam" x="14" y="90" width="640" height="14" rx="2" />
+            <g id="voyage-trolley" transform="translate(75 0)">
+              <line id="voyage-cable" x1="0" y1="104" x2="0" y2="130" />
+              <rect class="crane__car" x="-20" y="84" width="40" height="22" rx="3" />
+              <rect id="voyage-spreader" class="crane__spreader" x="-34" y="-6" width="68" height="7" rx="2" transform="translate(0 130)" />
+            </g>
+          </g>
+
+          <!-- sea -->
+          <g class="sea">
+            <path class="sea__back" d="M-160 478q20 -12 40 0t40 0q20 -12 40 0t40 0 40 0 40 0 40 0 40 0 40 0 40 0 40 0 40 0 40 0 40 0 40 0 40 0 40 0 40 0 40 0 40 0 40 0 40 0 40 0t40 0 40 0V600H-160Z" />
+            <path class="sea__front" d="M-160 500q20 -12 40 0t40 0q20 -12 40 0t40 0 40 0 40 0 40 0 40 0 40 0 40 0 40 0 40 0 40 0 40 0 40 0 40 0 40 0 40 0 40 0 40 0 40 0 40 0 40 0t40 0 40 0V600H-160Z" />
+          </g>
+        </svg>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  const sec = document.getElementById('voyage');
+  const live = document.documentElement.classList.contains('js-motion');
+  if (sec && live) {
+    const stick = sec.querySelector<HTMLElement>('.voyage__stick')!;
+    const ship = document.getElementById('voyage-ship')!;
+    const wheel = document.getElementById('voyage-wheel')!;
+    const trolley = document.getElementById('voyage-trolley')!;
+    const cable = document.getElementById('voyage-cable')!;
+    const spreader = document.getElementById('voyage-spreader')!;
+    const count = document.getElementById('voyage-count')!;
+    const steps = Array.from(sec.querySelectorAll<HTMLElement>('.step'));
+    const cgs = Array.from(sec.querySelectorAll<SVGGElement>('.cg')).map((el) => ({ el, ex: Number(el.dataset.ex), ey: Number(el.dataset.ey) }));
+
+    const N = cgs.length;
+    const PICK = { x: 75, y: 383 };        // where a container waits on the quay
+    const HOIST = 160;                      // travel height
+    const LOAD_END = 0.74, SAIL_START = 0.78;
+    const WIN = LOAD_END / N;
+    const clamp = (v: number) => Math.max(0, Math.min(1, v));
+    const ease = (t: number) => t * t * (3 - 2 * t);
+    const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
+
+    sec.classList.add('is-live');
+
+    const update = (p: number) => {
+      const shipX = ease(clamp((p - SAIL_START) / (1 - SAIL_START))) * 780;
+      let tx = PICK.x, sy = 130, loaded = 0;
+      cgs.forEach((c, i) => {
+        const t = (p - i * WIN) / WIN;
+        let x = PICK.x, y = PICK.y, o = 1;
+        if (t <= 0) { o = 0; }
+        else if (t >= 1) { x = c.ex + shipX; y = c.ey; loaded++; }
+        else {
+          o = Math.min(1, t * 14);
+          if (t < 0.3) y = lerp(PICK.y, HOIST, ease(t / 0.3));
+          else if (t < 0.7) { x = lerp(PICK.x, c.ex, ease((t - 0.3) / 0.4)); y = HOIST; }
+          else { x = c.ex; y = lerp(HOIST, c.ey, ease((t - 0.7) / 0.3)); }
+          tx = x; sy = y - 17;
+        }
+        c.el.setAttribute('transform', `translate(${x.toFixed(1)} ${y.toFixed(1)})`);
+        c.el.style.opacity = String(o);
+      });
+      trolley.setAttribute('transform', `translate(${tx.toFixed(1)} 0)`);
+      cable.setAttribute('y2', sy.toFixed(1));
+      spreader.setAttribute('transform', `translate(0 ${sy.toFixed(1)})`);
+      ship.setAttribute('transform', `translate(${shipX.toFixed(1)} 0)`);
+      wheel.setAttribute('transform', `rotate(${(p * 900).toFixed(1)})`);
+      count.textContent = String(loaded);
+      const step = p < 0.25 ? 0 : p < SAIL_START ? 1 : 2;
+      steps.forEach((s, i) => s.classList.toggle('is-on', i === step));
+    };
+
+    let raf = 0;
+    const measure = () => {
+      raf = 0;
+      const r = sec.getBoundingClientRect();
+      const travel = r.height - stick.offsetHeight;
+      const top = parseFloat(getComputedStyle(stick).top) || 0;
+      update(clamp((top - r.top) / Math.max(1, travel)));
+    };
+    const onScroll = () => { if (!raf) raf = requestAnimationFrame(measure); };
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onScroll);
+    measure();
+  }
+</script>
+
+<style>
+  .voyage { background: var(--bg-2); border-block: 2px solid var(--edge); }
+  .voyage__stick { padding: clamp(2.5rem, 6vw, 4rem) 0; }
+  .voyage__grid { display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); gap: clamp(1.5rem, 4vw, 4rem); align-items: center; }
+
+  .vtag { display: inline-flex; align-items: center; gap: .6rem; font-size: .78rem; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; }
+  .vtag__wheel { width: 26px; height: 26px; color: var(--blue-ink); display: inline-block; }
+  h2 { margin-top: .9rem; font-size: clamp(1.9rem, 4vw, 3.3rem); font-weight: 800; letter-spacing: -0.04em; line-height: .98; text-wrap: balance; }
+
+  .steps { list-style: none; margin: 1.6rem 0 0; padding: 0; display: grid; gap: .6rem; }
+  .step { padding: .8rem 1rem; background: var(--surface); border: 2px solid var(--edge); border-radius: 8px; }
+  .step__name { display: flex; align-items: center; gap: .6rem; font-size: .86rem; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; }
+  .step__name span { display: inline-grid; place-items: center; min-width: 30px; height: 24px; background: var(--text); color: var(--bg); border-radius: 4px; font-size: .74rem; }
+  .step__text { margin-top: .45rem; color: var(--muted); font-size: .98rem; }
+  .count { display: none; margin-top: 1rem; font-size: .82rem; font-weight: 700; }
+  .count b { font-size: 1.2rem; color: var(--blue-ink); }
+
+  .voyage__scene svg { display: block; width: 100%; height: auto; max-height: 72vh; overflow: hidden; background: var(--surface); border: 2px solid var(--edge); border-radius: 12px; box-shadow: 7px 7px 0 var(--edge); }
+  text { font-family: var(--font-mono); font-weight: 800; }
+  .sun { fill: var(--yellow); stroke: var(--edge); stroke-width: 3; }
+  .cloud rect { fill: var(--surface); stroke: var(--edge); stroke-width: 3; }
+  .hull { fill: var(--cobalt); stroke: var(--edge); stroke-width: 4; stroke-linejoin: round; }
+  .hull__stripe { stroke: #fff; stroke-width: 5; opacity: .9; }
+  .hull__name { font-size: 22px; letter-spacing: .12em; fill: #fff; }
+  .bay { stroke: var(--edge); stroke-width: 3; fill: none; opacity: .55; }
+  .bay__name { font-size: 12px; fill: #fff; letter-spacing: .06em; }
+  .bridge { fill: var(--surface); stroke: var(--edge); stroke-width: 4; }
+  .bridge__win { fill: var(--cobalt); stroke: var(--edge); stroke-width: 3; }
+  .funnel { fill: var(--orange); stroke: var(--edge); stroke-width: 4; }
+  .helm line { stroke: var(--text); stroke-width: 4; stroke-linecap: round; }
+  .helm circle { fill: none; stroke: var(--text); stroke-width: 4; }
+  .helm .helm__hub { fill: var(--text); }
+
+  .cg rect { fill: var(--c); stroke: var(--edge); stroke-width: 3; }
+  .cg path { stroke: #00000026; stroke-width: 2; }
+  .cg text { font-size: 12.5px; letter-spacing: .04em; fill: var(--t); }
+  .cg { --c: var(--cobalt); --t: #fff; }
+  .cg--delivery { --c: var(--orange); --t: #15120f; }
+  .cg--platform { --c: var(--yellow); --t: #15120f; }
+  .cg--data { --c: var(--green); --t: #fff; }
+  .cg--observability { --c: var(--crimson); --t: #fff; }
+
+  .quay { fill: var(--surface); stroke: var(--edge); stroke-width: 4; }
+  .quay__edge { stroke: var(--yellow); stroke-width: 8; stroke-dasharray: 14 10; }
+  .crane { --rail: var(--edge); }
+  :global([data-theme='dark']) .crane { --rail: #5a6480; }
+  .crane__frame { fill: none; stroke: var(--rail); stroke-width: 6; stroke-linejoin: round; }
+  .crane__beam { fill: var(--yellow); stroke: var(--edge); stroke-width: 3; }
+  .crane__car, .crane__spreader { fill: var(--rail); }
+  #voyage-cable { stroke: var(--rail); stroke-width: 3; }
+
+  .sea__back { fill: #5b7cff; stroke: var(--edge); stroke-width: 3; animation: drift 7s linear infinite; }
+  .sea__front { fill: #2f52e6; stroke: var(--edge); stroke-width: 3; animation: drift 4.5s linear infinite reverse; }
+  @keyframes drift { to { transform: translateX(80px); } }
+
+  /* Scroll-driven mode */
+  .voyage.is-live { height: 330vh; }
+  .voyage.is-live .voyage__stick { position: sticky; top: var(--nav-h); height: calc(100svh - var(--nav-h)); display: grid; align-items: center; padding: 1rem 0; overflow: clip; }
+  .voyage.is-live .count { display: block; }
+  .voyage.is-live .step { transition: transform .3s ease, background .3s ease, box-shadow .3s ease; }
+  .voyage.is-live .step.is-on { background: var(--yellow); transform: translateX(8px); box-shadow: 4px 4px 0 var(--edge); }
+  .voyage.is-live .step.is-on .step__text { color: #15120f; }
+  .voyage.is-live .step.is-on .step__name { color: #15120f; }
+
+  @media (max-width: 900px) {
+    .voyage__grid { grid-template-columns: 1fr; gap: 1rem; }
+    .voyage__scene svg { max-height: 44vh; }
+    h2 { font-size: clamp(1.6rem, 6.4vw, 2.2rem); }
+    .steps { margin-top: 1rem; gap: .4rem; }
+    .step { padding: .55rem .8rem; }
+    .voyage.is-live .step:not(.is-on) .step__text { display: none; }
+    .voyage.is-live .step.is-on { transform: none; }
+    .step__text { font-size: .92rem; }
+    .count { margin-top: .6rem; }
+  }
+  @media (prefers-reduced-motion: reduce) { .sea__back, .sea__front { animation: none; } }
+</style>
