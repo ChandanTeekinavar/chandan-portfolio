@@ -1,0 +1,35 @@
+---
+import { education, certifications } from '../data/profile';
+import SectionHead from './SectionHead.astro';
+---
+<section class="section" id="education">
+  <div class="wrap">
+    <SectionHead n="05" label="Education" title="Education and certification." />
+    <div class="tags">
+      {education.map((e) => (
+        <div class="tag" data-reveal>
+          <p class="tag__kind mono">Degree · {e.year}</p>
+          <h3>{e.title}</h3>
+          <p class="tag__place">{e.place}</p>
+        </div>
+      ))}
+      {certifications.map((c) => (
+        <div class="tag tag--cert" data-reveal>
+          <p class="tag__kind mono">Certification · {c.year}</p>
+          <h3>{c.title}</h3>
+          <p class="tag__place">{c.place}</p>
+        </div>
+      ))}
+    </div>
+  </div>
+</section>
+
+<style>
+  .tags { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr)); gap: 1.6rem; }
+  .tag { position: relative; padding: 1.6rem 1.6rem 1.7rem 2.6rem; background: var(--surface); border: 2px solid var(--edge); border-radius: 8px; box-shadow: 6px 6px 0 var(--edge); }
+  .tag::before { content: ''; position: absolute; left: .9rem; top: 50%; width: 14px; height: 14px; margin-top: -7px; border-radius: 50%; background: var(--bg); border: 2px solid var(--edge); }
+  .tag__kind { display: inline-block; padding: .25rem .55rem; font-size: .72rem; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; background: var(--yellow); color: #15120f; border: 2px solid var(--edge); border-radius: 4px; }
+  .tag--cert .tag__kind { background: var(--orange); }
+  h3 { margin-top: 1rem; font-size: clamp(1.5rem, 2.8vw, 2rem); font-weight: 800; }
+  .tag__place { margin-top: .5rem; color: var(--muted); }
+</style>

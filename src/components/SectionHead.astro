@@ -1,0 +1,14 @@
+---
+interface Props { n: string; label: string; title: string; }
+const { n, label, title } = Astro.props;
+---
+<header class="sh" data-reveal>
+  <p class="sh__tag mono"><span>{n}</span>{label}</p>
+  <h2>{title}</h2>
+</header>
+<style>
+  .sh { margin-bottom: clamp(2rem, 4vw, 3.2rem); }
+  .sh__tag { display: inline-flex; align-items: center; gap: .6rem; font-size: .78rem; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; }
+  .sh__tag span { display: inline-grid; place-items: center; min-width: 34px; height: 26px; padding: 0 .4rem; background: var(--text); color: var(--bg); border-radius: 4px; }
+  h2 { margin-top: .9rem; font-size: clamp(2.2rem, 5.4vw, 4.4rem); font-weight: 800; letter-spacing: -0.04em; line-height: .95; max-width: 18ch; text-wrap: balance; }
+</style>

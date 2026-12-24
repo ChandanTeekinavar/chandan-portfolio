@@ -93,7 +93,7 @@ export const experience = [
     summary: 'Multi-cloud infrastructure, CI/CD pipelines and observability stacks for external clients and internal platforms.',
     impact: [
       { metric: '99.9%', text: 'uptime operating highly available EKS, AKS, GKE, K3s and Talos clusters on AWS, GCP, Azure and self-hosted setups.' },
-      { metric: '0', text: 'data loss on failover, through Disaster Recovery and Backup & Restore strategies with routine drills.' },
+      { metric: 'Zero', text: 'data loss on failover, through Disaster Recovery and Backup & Restore strategies with routine drills.' },
       { metric: '30%', text: 'faster delivery for development teams with CI/CD workflows in GitHub Actions and CircleCI.' },
       { metric: '25%', text: 'lower Mean Time to Resolution through observability on Prometheus, Grafana, Loki and VictoriaMetrics.' },
       { metric: '40%', text: 'smaller Docker images on average, plus GCS and S3 storage provisioned for better resource utilization.' },
@@ -136,9 +136,16 @@ export const projects = [
     results: [
       { metric: '99.9%', text: 'uptime for data services' },
       { metric: 'IPv6', text: 'ready platform with higher throughput' },
-      { metric: '↓', text: 'lower SaaS costs' },
+      { metric: 'Lower', text: 'SaaS costs' },
     ],
-    diagram: 'platform',
+    // Before and after, layer by layer. Shown as a diagram on the project.
+    migration: [
+      { layer: 'Pod networking', from: 'Flannel', to: 'Cilium CNI' },
+      { layer: 'Traffic entry', from: 'Ingress', to: 'Gateway API' },
+      { layer: 'Stateful workloads', from: 'Bitnami', to: 'CloudNativePG · MariaDB Operator · Valkey' },
+      { layer: 'Email', from: '', to: 'Self-hosted email' },
+      { layer: 'IPv6', from: '', to: 'IPv6-ready networking' },
+    ],
   },
   {
     id: 'migration',
@@ -154,7 +161,7 @@ export const projects = [
     results: [
       { metric: '70%+', text: 'less manual setup time' },
       { metric: '40%', text: 'less deployment configuration time' },
-      { metric: '0', text: 'downtime during releases' },
+      { metric: 'Zero', text: 'downtime during releases' },
     ],
     flow: ['Manual setup', 'Terraform modules', 'Helm charts', 'EKS + GKE'],
   },
@@ -171,7 +178,7 @@ export const projects = [
     tools: ['AWS', 'Docker', 'Kubernetes', 'GitHub Actions', 'FluxCD', 'Terraform', 'Ansible'],
     results: [
       { metric: '60%', text: 'faster releases' },
-      { metric: '0', text: 'touch deployments' },
+      { metric: 'Zero', text: 'touch deployments' },
     ],
     flow: ['git push', 'GitHub Actions', 'FluxCD', 'Kubernetes on AWS'],
   },
@@ -184,6 +191,11 @@ export const education = [
 export const certifications = [
   { title: 'DevOps Certification', place: 'StarAgile, Bengaluru', year: '2023' },
 ];
+
+export const contact = {
+  heading: 'Have a role in mind?',
+  text: 'I am open to DevOps, Platform, SRE, Kubernetes and Cloud Engineer roles, remote or on-site, in India or abroad. The fastest way to reach me is email.',
+};
 
 export const nav = [
   { href: '#about', label: 'About' },

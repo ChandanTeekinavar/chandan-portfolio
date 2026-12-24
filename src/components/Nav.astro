@@ -7,54 +7,78 @@ import { person, nav } from '../data/profile';
       <span class="brand__mark mono" aria-hidden="true">{person.initials}</span>
       <span class="brand__name">{person.name}</span>
     </a>
-    <nav aria-label="Main">
+    <nav aria-label="Main" id="site-nav">
       <ul>
         {nav.map((n) => <li><a href={n.href}>{n.label}</a></li>)}
       </ul>
     </nav>
-    <button class="theme" type="button" id="theme-toggle" aria-label="Switch between dark and light theme">
+    <button class="icon" type="button" id="theme-toggle" aria-label="Switch between light and dark theme">
       <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
     </button>
+    <button class="icon menu" type="button" id="menu-toggle" aria-label="Menu" aria-expanded="false" aria-controls="site-nav">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>
+    </button>
   </div>
+  <span class="progress" aria-hidden="true"></span>
 </header>
 
 <script>
-  const btn = document.getElementById('theme-toggle');
-  btn?.addEventListener('click', () => {
-    const root = document.documentElement;
-    const next = root.dataset.theme === 'light' ? 'dark' : 'light';
+  const root = document.documentElement;
+  document.getElementById('theme-toggle')?.addEventListener('click', () => {
+    const next = root.dataset.theme === 'dark' ? 'light' : 'dark';
     root.dataset.theme = next;
     try { localStorage.setItem('theme', next); } catch {}
   });
+
+  const menu = document.getElementById('menu-toggle');
+  const nav = document.getElementById('site-nav');
+  const setOpen = (open: boolean) => {
+    nav?.classList.toggle('is-open', open);
+    menu?.setAttribute('aria-expanded', String(open));
+  };
+  menu?.addEventListener('click', () => setOpen(menu.getAttribute('aria-expanded') !== 'true'));
+  nav?.addEventListener('click', (e) => { if ((e.target as HTMLElement).closest('a')) setOpen(false); });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') setOpen(false); });
 </script>
 
 <style>
   .nav {
     position: sticky; top: 0; z-index: 300; height: var(--nav-h);
-    background: color-mix(in srgb, var(--bg) 88%, transparent);
+    background: color-mix(in srgb, var(--bg) 90%, transparent);
     backdrop-filter: blur(10px);
     border-bottom: 2px solid var(--edge);
   }
-  .nav__in { height: 100%; display: flex; align-items: center; gap: 1rem; }
-  .brand { display: inline-flex; align-items: center; gap: .7rem; text-decoration: none; color: var(--text); margin-right: auto; min-height: 44px; }
-  .brand__mark { display: grid; place-items: center; width: 44px; height: 30px; background: var(--cobalt); color: #fff; border: 2px solid var(--edge); border-radius: 4px; font-weight: 800; font-size: .8rem; letter-spacing: .06em; }
-  .brand__name { font: 700 1rem var(--font-display); letter-spacing: -0.01em; }
+  .nav__in { height: 100%; display: flex; align-items: center; gap: .7rem; }
+  .brand { display: inline-flex; align-items: center; gap: .7rem; text-decoration: none; color: var(--text); margin-right: auto; min-height: 44px; min-width: 0; }
+  .brand__mark { display: grid; place-items: center; flex: none; width: 44px; height: 30px; background: var(--cobalt); color: #fff; border: 2px solid var(--edge); border-radius: 4px; font-weight: 800; font-size: .8rem; letter-spacing: .06em; }
+  .brand__name { font: 700 1rem var(--font-display); letter-spacing: -0.01em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   ul { list-style: none; display: flex; gap: .25rem; margin: 0; padding: 0; }
   li a {
     display: inline-flex; align-items: center; min-height: 44px; padding: 0 .8rem;
     font: 600 .92rem var(--font-body); color: var(--text); text-decoration: none; border-radius: 6px;
   }
   li a:hover { background: var(--yellow); color: #15120f; }
-  .theme {
+  .icon {
     width: 44px; height: 44px; display: grid; place-items: center; flex: none;
     background: var(--surface); color: var(--text); border: 2px solid var(--edge); border-radius: 8px; cursor: pointer;
   }
-  .theme:hover { background: var(--yellow); color: #15120f; }
-  .theme svg { width: 20px; height: 20px; }
-  @media (max-width: 760px) {
-    nav { display: none; }
+  .icon:hover { background: var(--yellow); color: #15120f; }
+  .icon svg { width: 20px; height: 20px; }
+  .menu { display: none; }
+
+  /* Scroll progress along the bottom edge of the bar, where the browser supports it. */
+  .progress { position: absolute; left: 0; bottom: -2px; height: 4px; width: 100%; background: var(--orange); transform-origin: 0 50%; transform: scaleX(0); }
+  @supports (animation-timeline: scroll()) {
+    .progress { animation: grow linear both; animation-timeline: scroll(root); }
+    @keyframes grow { to { transform: scaleX(1); } }
   }
-  @media (max-width: 420px) {
-    .brand__name { font-size: .92rem; }
+
+  @media (max-width: 760px) {
+    .menu { display: grid; }
+    nav { display: none; position: absolute; left: 0; right: 0; top: var(--nav-h); background: var(--bg); border-bottom: 2px solid var(--edge); padding: .5rem 1.25rem 1rem; }
+    nav.is-open { display: block; }
+    ul { flex-direction: column; gap: 0; }
+    .brand__name { font-size: .84rem; }
+    li a { width: 100%; min-height: 52px; font-size: 1.1rem; font-weight: 700; border-bottom: 1px solid var(--line); border-radius: 0; }
   }
 </style>

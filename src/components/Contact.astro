@@ -1,0 +1,60 @@
+---
+import { person, contact } from '../data/profile';
+---
+<section class="contact" id="contact">
+  <div class="wrap" data-reveal>
+    <p class="contact__tag mono"><span>06</span>Contact</p>
+    <h2>{contact.heading}</h2>
+    <p class="contact__text">{contact.text}</p>
+    <a class="mail" href={`mailto:${person.email}`}>{person.email}</a>
+    <div class="contact__row">
+      <button type="button" class="btn" id="copy-email" data-email={person.email}>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg>
+        <span id="copy-label">Copy email</span>
+      </button>
+      <a class="btn" href={person.linkedin} rel="me noopener">LinkedIn</a>
+      <a class="btn" href={person.github} rel="me noopener">GitHub</a>
+    </div>
+    <p class="sr" aria-live="polite" id="copy-status"></p>
+  </div>
+</section>
+
+<footer class="foot">
+  <div class="wrap foot__in mono">
+    <p>© {new Date().getFullYear()} {person.name}</p>
+    <p>Built with Astro. Shipped by GitHub Actions.</p>
+  </div>
+</footer>
+
+<script>
+  const btn = document.getElementById('copy-email');
+  btn?.addEventListener('click', async () => {
+    const label = document.getElementById('copy-label')!;
+    const status = document.getElementById('copy-status')!;
+    try {
+      await navigator.clipboard.writeText(btn.dataset.email!);
+      label.textContent = 'Copied';
+      status.textContent = 'Email address copied';
+    } catch {
+      label.textContent = btn.dataset.email!;
+    }
+    setTimeout(() => { label.textContent = 'Copy email'; status.textContent = ''; }, 2000);
+  });
+</script>
+
+<style>
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .contact { padding: clamp(4rem, 10vw, 8rem) 0; background: var(--cobalt); color: #fff; border-block: 2px solid var(--edge);
+    background-image: repeating-linear-gradient(90deg, #0000 0 22px, #00000018 22px 26px); }
+  .contact__tag { display: inline-flex; align-items: center; gap: .6rem; font-size: .78rem; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; }
+  .contact__tag span { display: inline-grid; place-items: center; min-width: 34px; height: 26px; background: #fff; color: #15120f; border-radius: 4px; }
+  h2 { margin-top: 1rem; font-size: clamp(2.6rem, 8vw, 6.5rem); font-weight: 800; letter-spacing: -0.045em; line-height: .92; }
+  .contact__text { margin-top: 1.4rem; font-size: clamp(1.05rem, 1.6vw, 1.3rem); max-width: 40rem; }
+  .mail { display: inline-block; margin-top: 2rem; font: 800 clamp(1.35rem, 4.6vw, 3.4rem)/1.1 var(--font-display); letter-spacing: -0.03em; color: var(--yellow); text-decoration-thickness: 3px; text-underline-offset: 8px; overflow-wrap: anywhere; }
+  .mail:hover { color: #fff; }
+  .contact__row { display: flex; flex-wrap: wrap; gap: 1rem; margin-top: 2.2rem; }
+  .contact .btn { background: #fffaf0; color: #15120f; border-color: #15120f; box-shadow: 4px 4px 0 #15120f; }
+  .contact :focus-visible { outline-color: var(--yellow); }
+  .foot { padding: 1.4rem 0; background: var(--bg); }
+  .foot__in { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .4rem 2rem; font-size: .8rem; color: var(--muted); }
+</style>

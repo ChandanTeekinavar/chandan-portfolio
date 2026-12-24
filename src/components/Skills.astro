@@ -1,0 +1,40 @@
+---
+import { skills, stack } from '../data/profile';
+import SectionHead from './SectionHead.astro';
+// A skill group takes the colour of the first container it is linked to.
+const groupOf = (tags: string[]) => stack.find((s) => s.id === tags[0])?.group ?? 'platform';
+---
+<section class="section section--alt" id="skills">
+  <div class="wrap">
+    <SectionHead n="02" label="Skills" title="What is inside the containers." />
+    <p class="hint" data-reveal>Select a container in the yard at the top and the matching rows here are outlined.</p>
+    <ul class="rows">
+      {skills.map((s) => (
+        <li class={`row row--${groupOf(s.tags)}`} data-tags={s.tags.join(' ')} data-reveal>
+          <h3 class="row__area">{s.area}</h3>
+          <ul class="row__items">
+            {s.items.map((i) => <li class="chip">{i}</li>)}
+          </ul>
+        </li>
+      ))}
+    </ul>
+  </div>
+</section>
+
+<style>
+  .hint { margin: -1rem 0 2rem; color: var(--muted); max-width: 40rem; }
+  .rows { list-style: none; margin: 0; padding: 0; display: grid; gap: .9rem; }
+  .row { --c: var(--yellow); --t: #15120f; display: grid; grid-template-columns: minmax(0, 19rem) minmax(0, 1fr); background: var(--surface); border: 2px solid var(--edge); border-radius: 8px; overflow: hidden; }
+  .row--cloud { --c: var(--cobalt); --t: #fff; }
+  .row--delivery { --c: var(--orange); }
+  .row--data { --c: var(--green); --t: #fff; }
+  .row--observability { --c: var(--crimson); --t: #fff; }
+  .row__area { display: flex; align-items: center; padding: 1rem 1.2rem; font: 800 1.02rem/1.2 var(--font-mono); letter-spacing: .03em; text-transform: uppercase; color: var(--t); border-right: 2px solid var(--edge);
+    background: repeating-linear-gradient(90deg, #0000 0 8px, #00000020 8px 10px), var(--c); }
+  .row__items { list-style: none; margin: 0; padding: .9rem 1.1rem; display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; }
+  .row__items .chip { background: var(--bg); }
+  @media (max-width: 760px) {
+    .row { grid-template-columns: 1fr; }
+    .row__area { border-right: 0; border-bottom: 2px solid var(--edge); padding: .7rem 1rem; font-size: .92rem; }
+  }
+</style>
