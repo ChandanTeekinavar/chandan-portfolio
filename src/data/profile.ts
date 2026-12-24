@@ -20,12 +20,12 @@ export const person = {
   photo: '',
 };
 
-/** Headline numbers shown in the hero. */
+/** Results shown in the hero, written as things I delivered. */
 export const metrics = [
-  { value: '99.9%', label: 'cluster uptime' },
-  { value: '30%', label: 'faster releases' },
-  { value: '25%', label: 'lower MTTR' },
-  { value: '0', label: 'data loss on failover' },
+  { value: '99.9%', label: 'uptime on the clusters I operate' },
+  { value: '30%', label: 'faster delivery for dev teams' },
+  { value: '25%', label: 'lower MTTR through observability' },
+  { value: 'Zero', label: 'data loss on failover' },
 ];
 
 export const about = [
@@ -35,95 +35,52 @@ export const about = [
 ];
 
 /**
- * Nodes of the hero infrastructure map.
- * id must match a node id in src/components/Topology.astro.
+ * Tools shown on the interactive sphere in the hero.
+ * group decides the colour; fact is shown when a visitor selects the tool.
  */
-export const mapNodes: Record<string, { title: string; fact: string }> = {
-  git: {
-    title: 'Git and GitLab',
-    fact: 'Led the shift from manual setup to Infrastructure as Code in GitLab.',
-  },
-  ci: {
-    title: 'CI/CD: GitHub Actions, CircleCI, Jenkins, Azure DevOps',
-    fact: 'Developed CI/CD workflows in GitHub Actions and CircleCI, accelerating delivery by 30% for development teams.',
-  },
-  flux: {
-    title: 'FluxCD GitOps',
-    fact: 'Implemented end-to-end GitOps with GitHub Actions and FluxCD, enabling zero-touch deployments and 60% faster releases.',
-  },
-  terraform: {
-    title: 'Terraform and Ansible',
-    fact: 'Created reusable Terraform modules for S3, SQS, IAM and GCS, reducing manual setup time by 70%+.',
-  },
-  users: {
-    title: 'Live traffic',
-    fact: 'Achieved zero-downtime releases, so users keep flowing while deployments roll out.',
-  },
-  gateway: {
-    title: 'Cilium CNI and Gateway API',
-    fact: 'Replaced Flannel and Ingress with Cilium CNI and Gateway API, strengthening network security and observability.',
-  },
-  eks: {
-    title: 'Amazon EKS',
-    fact: 'Operated highly available EKS clusters on AWS at 99.9% uptime.',
-  },
-  gke: {
-    title: 'Google GKE',
-    fact: 'Operated highly available GKE clusters and optimized GCP costs by analyzing cloud spend and resource usage.',
-  },
-  aks: {
-    title: 'Azure AKS',
-    fact: 'Operated highly available AKS clusters on Azure at 99.9% uptime.',
-  },
-  selfhosted: {
-    title: 'K3s and Talos, self-hosted',
-    fact: 'Architected a modern cloud-native stack replacing a legacy K3s setup, delivering an IPv6-ready platform.',
-  },
-  cnpg: {
-    title: 'CloudNativePG',
-    fact: 'Migrated stateful PostgreSQL workloads from Bitnami to CloudNativePG, with 99.9% uptime for data services.',
-  },
-  mariadb: {
-    title: 'MariaDB Operator',
-    fact: 'Migrated stateful MariaDB workloads from Bitnami to the MariaDB Operator.',
-  },
-  valkey: {
-    title: 'Valkey',
-    fact: 'Migrated in-memory workloads from Bitnami to Valkey as part of the next-generation platform.',
-  },
-  dr: {
-    title: 'Backup and Disaster Recovery',
-    fact: 'Engineered Disaster Recovery and Backup & Restore strategies with routine drills, ensuring zero data loss on failover.',
-  },
-  prometheus: {
-    title: 'Prometheus',
-    fact: 'Reduced Mean Time to Resolution by 25% through observability on Prometheus, Grafana, Loki and VictoriaMetrics.',
-  },
-  grafana: {
-    title: 'Grafana',
-    fact: 'Deployed Prometheus, Grafana and Loki for real-time monitoring across 20+ microservices.',
-  },
-  loki: {
-    title: 'Loki',
-    fact: 'Deployed Loki for log aggregation across 20+ microservices.',
-  },
-  victoria: {
-    title: 'VictoriaMetrics',
-    fact: 'Part of the observability stack that reduced Mean Time to Resolution by 25%.',
-  },
-};
+export const stackGroups = {
+  cloud: 'Cloud & Kubernetes',
+  delivery: 'Delivery & IaC',
+  platform: 'Networking & Reliability',
+  data: 'Data',
+  observability: 'Observability',
+} as const;
 
-/** tags link a skill group to nodes on the hero map. */
+export const stack: { id: string; label: string; group: keyof typeof stackGroups; fact: string }[] = [
+  { id: 'eks', label: 'EKS', group: 'cloud', fact: 'I operated highly available EKS clusters on AWS at 99.9% uptime.' },
+  { id: 'gke', label: 'GKE', group: 'cloud', fact: 'I operated highly available GKE clusters and optimized GCP costs by analyzing cloud spend and resource usage.' },
+  { id: 'aks', label: 'AKS', group: 'cloud', fact: 'I operated highly available AKS clusters on Azure at 99.9% uptime.' },
+  { id: 'selfhosted', label: 'K3s · Talos', group: 'cloud', fact: 'I architected a modern cloud-native stack to replace a legacy K3s setup, and delivered an IPv6-ready platform.' },
+  { id: 'docker', label: 'Docker', group: 'cloud', fact: 'I optimized Docker images to cut their average size by 40%.' },
+  { id: 'git', label: 'GitLab', group: 'delivery', fact: 'I led the shift from manual setup to Infrastructure as Code in GitLab.' },
+  { id: 'ci', label: 'GitHub Actions', group: 'delivery', fact: 'I developed CI/CD workflows in GitHub Actions and CircleCI that accelerated delivery by 30% for development teams.' },
+  { id: 'flux', label: 'FluxCD', group: 'delivery', fact: 'I implemented end-to-end GitOps with GitHub Actions and FluxCD, enabling zero-touch deployments and 60% faster releases.' },
+  { id: 'terraform', label: 'Terraform', group: 'delivery', fact: 'I created reusable Terraform modules for S3, SQS, IAM and GCS, reducing manual setup time by 70%+.' },
+  { id: 'helm', label: 'Helm', group: 'delivery', fact: 'I migrated deployments to parameterized Helm charts, cutting deployment configuration time by 40%.' },
+  { id: 'python', label: 'Python', group: 'delivery', fact: 'I wrote Python automation scripts and worked with engineering teams to resolve bottlenecks.' },
+  { id: 'gateway', label: 'Cilium', group: 'platform', fact: 'I replaced Flannel and Ingress with Cilium CNI and Gateway API, strengthening network security and observability.' },
+  { id: 'zerodowntime', label: 'Zero-downtime', group: 'platform', fact: 'I achieved zero-downtime releases for an enterprise client.' },
+  { id: 'dr', label: 'Disaster Recovery', group: 'platform', fact: 'I engineered Disaster Recovery and Backup & Restore strategies with routine drills, ensuring zero data loss on failover.' },
+  { id: 'cnpg', label: 'CloudNativePG', group: 'data', fact: 'I migrated stateful PostgreSQL workloads from Bitnami to CloudNativePG, with 99.9% uptime for data services.' },
+  { id: 'mariadb', label: 'MariaDB Operator', group: 'data', fact: 'I migrated stateful MariaDB workloads from Bitnami to the MariaDB Operator.' },
+  { id: 'valkey', label: 'Valkey', group: 'data', fact: 'I migrated workloads from Bitnami to Valkey as part of the next-generation platform.' },
+  { id: 'prometheus', label: 'Prometheus', group: 'observability', fact: 'I reduced Mean Time to Resolution by 25% through observability on Prometheus, Grafana, Loki and VictoriaMetrics.' },
+  { id: 'grafana', label: 'Grafana', group: 'observability', fact: 'I deployed Prometheus, Grafana and Loki for real-time monitoring across 20+ microservices.' },
+  { id: 'loki', label: 'Loki', group: 'observability', fact: 'I deployed Loki for log aggregation across 20+ microservices.' },
+  { id: 'victoria', label: 'VictoriaMetrics', group: 'observability', fact: 'I run VictoriaMetrics as part of the observability stack that reduced Mean Time to Resolution by 25%.' },
+];
+
+/** tags link a skill group to tools on the hero sphere. */
 export const skills = [
   { area: 'Cloud Platforms', tags: ['eks', 'gke', 'aks', 'selfhosted'], items: ['AWS', 'GCP', 'Azure', 'Self-Hosted / Bare-Metal Infrastructure'] },
-  { area: 'Containers & Orchestration', tags: ['eks', 'gke', 'aks', 'selfhosted'], items: ['Kubernetes (EKS, AKS, GKE, K3s, Talos)', 'Docker', 'Helm'] },
+  { area: 'Containers & Orchestration', tags: ['eks', 'gke', 'aks', 'selfhosted', 'docker', 'helm'], items: ['Kubernetes (EKS, AKS, GKE, K3s, Talos)', 'Docker', 'Helm'] },
   { area: 'Infrastructure as Code', tags: ['terraform'], items: ['Terraform', 'Ansible'] },
   { area: 'CI/CD & GitOps', tags: ['ci', 'flux'], items: ['GitHub Actions', 'CircleCI', 'Jenkins', 'Azure DevOps', 'FluxCD'] },
   { area: 'Networking', tags: ['gateway'], items: ['Cilium CNI', 'Gateway API', 'Flannel', 'IPv6-only Environments', 'Core Networking'] },
   { area: 'Observability & Logging', tags: ['prometheus', 'grafana', 'loki', 'victoria'], items: ['Prometheus', 'Grafana', 'Loki', 'VictoriaMetrics'] },
   { area: 'Databases', tags: ['cnpg', 'mariadb', 'valkey'], items: ['PostgreSQL', 'CloudNativePG', 'MySQL', 'MariaDB Operator', 'Valkey'] },
-  { area: 'Reliability & FinOps', tags: ['dr', 'users'], items: ['High Availability', 'Disaster Recovery', 'Backup & Restore', 'Zero-Downtime Releases', 'Cost Optimization'] },
-  { area: 'Version Control & OS', tags: ['git'], items: ['Git', 'GitLab', 'Linux Administration', 'Bash and Python Scripting'] },
+  { area: 'Reliability & FinOps', tags: ['dr', 'zerodowntime'], items: ['High Availability', 'Disaster Recovery', 'Backup & Restore', 'Zero-Downtime Releases', 'Cost Optimization'] },
+  { area: 'Version Control & OS', tags: ['git', 'python'], items: ['Git', 'GitLab', 'Linux Administration', 'Bash and Python Scripting'] },
 ];
 
 export const experience = [

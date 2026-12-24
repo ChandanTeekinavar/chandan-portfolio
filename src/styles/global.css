@@ -8,6 +8,8 @@
   --green: #3ddc97;
   --amber: #ffb84d;
   --cyan: #62c9ff;
+  --coral: #ff8f8f;
+  --ice: #c5d2ea;
   --on-accent: #04130c;
   --font-display: 'Space Grotesk Variable', 'Space Grotesk', system-ui, sans-serif;
   --font-body: 'Inter Variable', 'Inter', system-ui, sans-serif;
@@ -26,6 +28,8 @@
   --green: #08744a;
   --amber: #9a5600;
   --cyan: #0b63a0;
+  --coral: #b3261e;
+  --ice: #44526b;
   --on-accent: #ffffff;
   color-scheme: light;
 }
