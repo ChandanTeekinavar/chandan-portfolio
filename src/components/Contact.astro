@@ -25,7 +25,7 @@ import { person, contact } from '../data/profile';
             </dl>
           </div>
           <div class="pass__stub">
-            <p class="pass__kind mono">Gate</p>
+            <p class="pass__kind mono">{contact.passStub}</p>
             <a class="mail" href={`mailto:${person.email}`}>{person.email}</a>
             <span class="barcode" aria-hidden="true"></span>
           </div>
@@ -78,7 +78,7 @@ import { person, contact } from '../data/profile';
 <style>
   .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   .office { position: relative; overflow: clip; padding: clamp(3.5rem, 8vw, 6rem) 0 clamp(5rem, 10vw, 8rem); background: #bfe3ff; border-top: 2px solid var(--edge); }
-  :global([data-theme='dark']) .office { background: #1b2a55; }
+  :global([data-theme='dark']) .office { background: transparent; }
   .office__sea { position: absolute; left: 0; right: 0; bottom: 0; height: clamp(3rem, 6vw, 5rem); background: #2f52e6; border-top: 2px solid var(--edge); overflow: hidden; }
   .office__sea span { position: absolute; left: -80px; right: -80px; height: 2px; background: repeating-linear-gradient(90deg, #ffffffaa 0 26px, transparent 26px 70px); animation: drift 5s linear infinite; }
   .office__sea span:nth-child(1) { top: 32%; }

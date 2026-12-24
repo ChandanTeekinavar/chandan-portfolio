@@ -6,7 +6,7 @@ The hero is a container yard: every tool I work with is a shipping container tha
 
 The page is laid out as a tour of the ship: the captain's deck (About), the cargo hold where containers are lowered in as you scroll (Skills), a sea route with a ship that follows your scroll (Experience), containers whose doors swing open and whose light comes on (Projects), and an enquiry office with a boarding pass (Contact).
 
-Below the hero, a scroll-driven scene shows how I ship: a crane loads the containers onto a ship named Kubernetes, node by node, and the ship sails to production. A small cargo ship in the navigation bar tracks how far down the page you are.
+A small cargo ship in the navigation bar tracks how far down the page you are.
 
 ## Stack
 
@@ -51,7 +51,6 @@ All text on the site lives in one file: [`src/data/profile.ts`](src/data/profile
 |---|---|
 | Name, role, tagline, email, links | `person` |
 | The four results under the hero | `metrics` |
-| The ship scene: its three steps and the container labels | `voyage` |
 | About paragraphs | `about` |
 | Containers in the yard and what each one says | `stack` |
 | Skill groups | `skills` |

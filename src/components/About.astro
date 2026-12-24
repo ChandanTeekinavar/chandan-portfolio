@@ -55,7 +55,7 @@ const [lead, ...more] = about;
 
   /* Window band */
   .view { position: relative; height: clamp(150px, 24vw, 280px); overflow: hidden; border-bottom: 2px solid var(--edge); background: #bfe3ff; }
-  :global([data-theme='dark']) .view { background: #1b2a55; }
+  :global([data-theme='dark']) .view { background: transparent; }
   .view__sky { position: absolute; inset: 0 0 34% 0; }
   .sun { position: absolute; right: 14%; top: 18%; width: clamp(40px, 6vw, 72px); aspect-ratio: 1; border-radius: 50%; background: var(--yellow); border: 2px solid var(--edge); }
   :global([data-theme='dark']) .sun { background: #f3ede2; }

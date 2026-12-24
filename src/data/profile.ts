@@ -17,7 +17,7 @@ export const person = {
   linkedin: 'https://www.linkedin.com/in/chandan-teekinavar',
   resumeFile: 'Chandan_Teekinavar_DevOps_Resume.pdf',
   // Optional: put a head-and-shoulders photo in /public and set its file name here.
-  photo: '',
+  photo: 'chandan.webp',
 };
 
 /** Results shown in the hero, written as things I delivered. */
@@ -27,31 +27,6 @@ export const metrics = [
   { value: '25%', label: 'lower MTTR through observability' },
   { value: 'Zero', label: 'data loss on failover' },
 ];
-
-/**
- * The scroll scene under the hero: a crane loads containers onto a ship, then it sails.
- * Each step is shown while that part of the scene plays.
- */
-export const voyage = {
-  title: 'From container to cluster to production.',
-  steps: [
-    { name: 'Package', text: 'Every service goes into a container. The Docker images I optimized are 40% smaller on average.' },
-    { name: 'Schedule', text: 'Kubernetes places each container on a node. I run EKS, AKS, GKE, K3s and Talos clusters at 99.9% uptime.' },
-    { name: 'Ship', text: 'GitOps with FluxCD takes it to production: zero-touch deployments and 60% faster releases.' },
-  ],
-  // Labels painted on the containers that get loaded. Keep them short.
-  cargo: [
-    { label: 'DOCKER', group: 'cloud' },
-    { label: 'HELM', group: 'delivery' },
-    { label: 'CILIUM', group: 'platform' },
-    { label: 'FLUXCD', group: 'delivery' },
-    { label: 'POSTGRES', group: 'data' },
-    { label: 'GRAFANA', group: 'observability' },
-    { label: 'VALKEY', group: 'data' },
-    { label: 'LOKI', group: 'observability' },
-    { label: 'TERRAFORM', group: 'delivery' },
-  ],
-};
 
 export const about = [
   'DevOps Engineer with 3 years of experience delivering cloud-native platforms for clients across AWS, GCP, Azure and self-hosted Kubernetes.',
@@ -168,7 +143,7 @@ export const projects = [
       { layer: 'Pod networking', from: 'Flannel', to: 'Cilium CNI' },
       { layer: 'Traffic entry', from: 'Ingress', to: 'Gateway API' },
       { layer: 'Stateful workloads', from: 'Bitnami', to: 'CloudNativePG · MariaDB Operator · Valkey' },
-      { layer: 'Email', from: '', to: 'Self-hosted email' },
+      { layer: 'Email', from: 'Google mail (custom domain)', to: 'Self-hosted mail server' },
       { layer: 'IPv6', from: '', to: 'IPv6-ready networking' },
     ],
   },
@@ -221,8 +196,10 @@ export const contact = {
   heading: 'Have a role in mind?',
   text: 'I am open to DevOps, Platform, SRE, Kubernetes and Cloud Engineer roles, remote or on-site, in India or abroad. The fastest way to reach me is email.',
   // Lines printed on the boarding pass in the enquiry office.
+  // Small heading on the yellow tear-off part, above the email address.
+  passStub: 'Hail the captain',
   pass: [
-    { label: 'Crew', value: 'Chandan M Teekinavar' },
+    { label: 'Captain', value: 'Chandan M Teekinavar' },
     { label: 'Rank', value: 'DevOps Engineer' },
     { label: 'Open to', value: 'DevOps · Platform · SRE · Kubernetes · Cloud' },
     { label: 'Boarding', value: 'Remote or on-site, India or abroad' },
