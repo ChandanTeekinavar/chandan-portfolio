@@ -59,12 +59,79 @@ All text on the site lives in one file: [`src/data/profile.ts`](src/data/profile
 | Education and certifications | `education`, `certifications` |
 | Contact section text | `contact` |
 
-Other things you may want to change:
+After any change, check it locally before you publish:
 
-- **Resume:** replace `public/Chandan_Teekinavar_DevOps_Resume.pdf`. If the file name changes, update `person.resumeFile`.
-- **Photo:** put a head-and-shoulders photo in `public/` and set `person.photo` to its file name. It appears in the About section in place of the monogram.
-- **Colours and fonts:** the variables at the top of `src/styles/global.css`.
-- **Link preview image:** `public/og.png` (1200 x 630).
+```sh
+npm run build && npm run preview   # then open the URL it prints
+```
+
+### Update the resume
+
+1. Export the new resume as a PDF.
+2. Save it over `public/Chandan_Teekinavar_DevOps_Resume.pdf`, keeping the same file name.
+3. If you want a different file name, also change `person.resumeFile` in `src/data/profile.ts`.
+4. Open the site and click **Download resume** to confirm the new file opens.
+
+The PDF is published as it is. Anything in it, such as a phone number, is public once the site is deployed.
+
+### Update the photo
+
+The photo appears on the ID card in the About section (the captain's deck).
+
+1. Use a head-and-chest portrait. The card shows it at a 20:23 ratio (slightly taller than wide), so 800 x 920 pixels is a good size.
+2. Crop it, shrink it and remove the camera metadata (location, device) in one command with ImageMagick:
+
+   ```sh
+   magick my-photo.jpg -auto-orient -gravity north -crop 20:23 +repage \
+     -resize 800x920 -strip -quality 80 public/chandan.webp
+   ```
+
+   `-gravity north` keeps the top of the picture. If the crop cuts in the wrong place, crop the photo by hand first and then run the command.
+3. If the file name is not `chandan.webp`, set `person.photo` in `src/data/profile.ts` to the new name.
+4. To show the "CT" monogram instead of a photo, set `person.photo` to `''`.
+
+### Add or change a job, project or skill
+
+Everything below is in `src/data/profile.ts`. Copy an existing entry and edit it.
+
+| To add | Where | Notes |
+|---|---|---|
+| A job | `experience` | Newest first. Mark the present one with `current: true`. `impact` holds the big numbers, `more` the plain bullets. |
+| A project | `projects` | Each needs `problem`, `approach`, `results` and `tools`. Add `migration` rows for a before-and-after table, or `flow` steps for a pipeline strip. |
+| A container in the yard | `stack` | `group` sets the colour: `cloud`, `delivery`, `platform`, `data` or `observability`. `fact` is the sentence shown when it is selected. |
+| A skill group or item | `skills` | `tags` lists the `stack` ids that should outline this row when that container is selected. |
+| A boarding pass line | `contact.pass` | The heading on the yellow stub is `contact.passStub`. |
+
+### Change the look
+
+- **Colours and fonts:** the variables at the top of `src/styles/global.css`. The light theme is the default set; the dark theme is the `[data-theme='dark']` set.
+- **Sky:** the sun, moon, clouds and stars are in the "Night sky" block of `src/styles/global.css`.
+- **Link preview image:** `public/og.png` (1200 x 630). This is the picture shown when the link is shared on LinkedIn or WhatsApp.
+- **Browser tab icon:** `public/favicon.svg`, `public/favicon.png` and `public/apple-touch-icon.png`.
+
+### Publish a change
+
+`main` is what is live. Do not commit on it directly.
+
+```sh
+git checkout main && git pull
+git checkout -b chore/update-resume        # a branch named for the change
+# ...edit, then check with: npm run build && npm run preview
+git add -A && git commit -m "chore(resume): update resume"
+git push -u origin chore/update-resume
+```
+
+Open a pull request on GitHub. The CI workflow builds the site and the container image; when it is green, merge, and the deploy workflow publishes the change within a couple of minutes.
+
+### Saved versions
+
+Earlier designs are kept as git tags. To look at one: `git checkout <tag>`, then `npm ci && npm run dev`.
+
+| Tag | Design |
+|---|---|
+| `v1.0-container-yard` | Container yard hero with plain sections |
+| `v2.0-kubernetes-ship` | Adds the scroll scene of a crane loading a ship |
+| `v3.0-ship-tour` | Current: every section is a part of the ship, with day and night skies |
 
 ## Deploy
 
