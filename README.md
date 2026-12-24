@@ -84,6 +84,10 @@ The workflow reads the Pages URL and base path from GitHub, so the same build wo
 
 No code change is needed: the workflow picks up the new URL on the next run.
 
+### Netlify
+
+The site can also be served from Netlify. Link the repository to the Netlify project and set the production branch to `main`; `netlify.toml` holds the build command, the publish folder and the site address. Every merge to `main` then publishes to Netlify as well.
+
 ## Pipelines
 
 | Workflow | Trigger | What it does |

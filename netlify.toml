@@ -1,0 +1,10 @@
+# Netlify builds the site from this file. GitHub Pages uses .github/workflows/deploy.yml instead.
+[build]
+  command = "npm run build"
+  publish = "dist"
+
+[build.environment]
+  NODE_VERSION = "24"
+  # Used for the canonical link and the link preview image. Change it if you move to your own domain.
+  SITE_URL = "https://chandanteekinavar.netlify.app"
+  ASTRO_TELEMETRY_DISABLED = "1"
