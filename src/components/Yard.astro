@@ -257,7 +257,8 @@ import { stack, stackGroups } from '../data/profile';
 
   /* With physics */
   .yard.is-live .yard__boxes { display: block; inset: 0; }
-  .yard.is-live .box { position: absolute; left: 0; top: 0; }
+  /* A finger on a container drags it; swiping the empty space around the pile still scrolls the page. */
+  .yard.is-live .box { position: absolute; left: 0; top: 0; touch-action: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; }
   :global(.js-motion) .yard:not(.is-live) { height: clamp(430px, 62vh, 600px); padding: 0; }
   :global(.js-motion) .yard:not(.is-live) .yard__boxes { position: absolute; }
   :global(.js-motion) .box { opacity: 0; }
