@@ -6,7 +6,7 @@ The hero is a container yard: every tool I work with is a shipping container tha
 
 The page is laid out as a tour of the ship: the captain's deck (About), the cargo hold where containers are lowered in as you scroll (Skills), a sea route with a ship that follows your scroll (Experience), containers whose doors swing open and whose light comes on (Projects), and an enquiry office with a boarding pass (Contact).
 
-A small cargo ship in the navigation bar tracks how far down the page you are.
+A small cargo ship in the navigation bar tracks how far down the page you are. The light theme has a sun and drifting clouds behind the page; the dark theme is a night sky with a moon, glowing stars and falling stars.
 
 ## Stack
 
