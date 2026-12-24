@@ -188,13 +188,21 @@ import { stack, stackGroups } from '../data/profile';
       document.addEventListener('visibilitychange', run);
       let rt = 0;
       new ResizeObserver(() => {
-        if (Math.abs(stage.clientWidth - W) < 8 && Math.abs(stage.clientHeight - H) < 8) return;
+        if (!started || (Math.abs(stage.clientWidth - W) < 8 && Math.abs(stage.clientHeight - H) < 8)) return;
         clearTimeout(rt);
         rt = window.setTimeout(() => { boxes.forEach((b, i) => { sizes[i] = { w: b.offsetWidth, h: b.offsetHeight }; }); drop(); }, 250);
       }).observe(stage);
       reduce.addEventListener('change', () => location.reload());
 
-      drop();
+      // Hold the first drop until the yard is on screen, so a phone visitor who has to scroll down to it still sees the containers fall.
+      let started = false;
+      const first = new IntersectionObserver((es) => {
+        if (!es[0].isIntersecting) return;
+        first.disconnect();
+        started = true;
+        drop();
+      }, { threshold: 0.35 });
+      first.observe(stage);
     };
 
     if (reduce.matches) fallback(); else start().catch(fallback);
@@ -257,7 +265,8 @@ import { stack, stackGroups } from '../data/profile';
 
   /* With physics */
   .yard.is-live .yard__boxes { display: block; inset: 0; }
-  .yard.is-live .box { position: absolute; left: 0; top: 0; }
+  /* A finger on a container drags it; swiping the empty space around the pile still scrolls the page. */
+  .yard.is-live .box { position: absolute; left: 0; top: 0; touch-action: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; }
   :global(.js-motion) .yard:not(.is-live) { height: clamp(430px, 62vh, 600px); padding: 0; }
   :global(.js-motion) .yard:not(.is-live) .yard__boxes { position: absolute; }
   :global(.js-motion) .box { opacity: 0; }
