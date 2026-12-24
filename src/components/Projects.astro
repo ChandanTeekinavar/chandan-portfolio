@@ -106,7 +106,8 @@ const kinds = ['cobalt', 'orange', 'green'];
   #projects { overflow: clip; }
   .list { display: grid; gap: clamp(2rem, 4vw, 3rem); }
   .proj { --c: var(--cobalt); --t: #fff; position: relative; background: var(--surface); border: 2px solid var(--edge); border-radius: 10px; box-shadow: 7px 7px 0 var(--edge); }
-  .proj__in { position: relative; border-radius: 8px; overflow: hidden; }
+  /* The background sits on the inner box so the 'lights off' filter darkens it too. */
+  .proj__in { position: relative; border-radius: 8px; overflow: hidden; background: var(--surface); }
 
   /* Doors. Only used when scripts run and motion is allowed; otherwise the container is simply open. */
   .doors, .lamp { display: none; }

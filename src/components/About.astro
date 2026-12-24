@@ -58,7 +58,7 @@ const [lead, ...more] = about;
   :global([data-theme='dark']) .view { background: transparent; }
   .view__sky { position: absolute; inset: 0 0 34% 0; }
   .sun { position: absolute; right: 14%; top: 18%; width: clamp(40px, 6vw, 72px); aspect-ratio: 1; border-radius: 50%; background: var(--yellow); border: 2px solid var(--edge); }
-  :global([data-theme='dark']) .sun { background: #f3ede2; }
+  :global([data-theme='dark']) .sun { display: none; }
   .cloud { position: absolute; height: clamp(14px, 2vw, 24px); border-radius: 999px; background: #fffaf0; border: 2px solid var(--edge); animation: sail 60s linear infinite; }
   .cloud--a { width: clamp(70px, 11vw, 150px); top: 24%; left: -20%; }
   .cloud--b { width: clamp(50px, 7vw, 100px); top: 52%; left: -20%; animation-duration: 85s; animation-delay: -40s; }
