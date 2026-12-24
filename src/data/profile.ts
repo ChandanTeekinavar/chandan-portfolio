@@ -220,6 +220,13 @@ export const certifications = [
 export const contact = {
   heading: 'Have a role in mind?',
   text: 'I am open to DevOps, Platform, SRE, Kubernetes and Cloud Engineer roles, remote or on-site, in India or abroad. The fastest way to reach me is email.',
+  // Lines printed on the boarding pass in the enquiry office.
+  pass: [
+    { label: 'Crew', value: 'Chandan M Teekinavar' },
+    { label: 'Rank', value: 'DevOps Engineer' },
+    { label: 'Open to', value: 'DevOps · Platform · SRE · Kubernetes · Cloud' },
+    { label: 'Boarding', value: 'Remote or on-site, India or abroad' },
+  ],
 };
 
 export const nav = [

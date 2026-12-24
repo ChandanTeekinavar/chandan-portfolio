@@ -35,4 +35,29 @@ import Contact from '../components/Contact.astro';
   } else {
     items.forEach((el) => el.classList.add('in'));
   }
+
+  // Scroll scrubbing. An element with data-scrub gets a CSS variable --t from 0 to 1:
+  //   "enter"   as it rises into the viewport
+  //   "through" as the viewport centre travels from its top to its bottom
+  // data-wave adds --x, a sine of --t, used to sway things sideways.
+  if (document.documentElement.classList.contains('js-motion')) {
+    const scrubs = Array.from(document.querySelectorAll<HTMLElement>('[data-scrub]'));
+    const clamp = (v: number) => Math.max(0, Math.min(1, v));
+    let raf = 0;
+    const frame = () => {
+      raf = 0;
+      const vh = window.innerHeight;
+      for (const el of scrubs) {
+        const r = el.getBoundingClientRect();
+        if (r.bottom < -vh || r.top > vh * 2) continue;
+        const t = el.dataset.scrub === 'enter' ? clamp((vh * 0.94 - r.top) / (vh * 0.42)) : clamp((vh * 0.5 - r.top) / Math.max(1, r.height));
+        el.style.setProperty('--t', t.toFixed(3));
+        if (el.dataset.wave) el.style.setProperty('--x', Math.sin(t * Math.PI * 2 * Number(el.dataset.wave)).toFixed(3));
+      }
+    };
+    const on = () => { if (!raf) raf = requestAnimationFrame(frame); };
+    window.addEventListener('scroll', on, { passive: true });
+    window.addEventListener('resize', on);
+    frame();
+  }
 </script>

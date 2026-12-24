@@ -5,10 +5,12 @@ const kinds = ['cobalt', 'orange', 'green'];
 ---
 <section class="section section--alt" id="projects">
   <div class="wrap">
-    <SectionHead n="04" label="Projects" title="Three loads I am proud of." />
+    <SectionHead n="04" label="Cargo" title="Three loads I am proud of." />
     <div class="list">
       {projects.map((p, i) => (
-        <article class={`proj proj--${kinds[i % kinds.length]}`} data-reveal>
+        <article class={`proj proj--${kinds[i % kinds.length]}`}>
+          <div class="proj__in">
+          <span class="lamp" aria-hidden="true"></span>
           <header class="proj__head">
             <p class="proj__ctx mono">{String(i + 1).padStart(2, '0')} · {p.context}</p>
             <h3>{p.title}</h3>
@@ -56,19 +58,74 @@ const kinds = ['cobalt', 'orange', 'green'];
               </ol>
             </figure>
           )}
+          </div>
+
+          <!-- Container doors: closed until the project scrolls into view -->
+          <div class="doors" aria-hidden="true">
+            <div class="door door--l">
+              <span class="door__no mono">{String(i + 1).padStart(2, '0')}</span>
+              <span class="door__ctx mono">{p.context}</span>
+            </div>
+            <div class="door door--r">
+              <span class="door__title">{p.title}</span>
+              <span class="door__hint mono">Opening</span>
+            </div>
+          </div>
         </article>
       ))}
     </div>
   </div>
 </section>
 
+<script>
+  // Open each container when it has scrolled well into view.
+  const projs = document.querySelectorAll('.proj');
+  if (document.documentElement.classList.contains('js-motion') && 'IntersectionObserver' in window) {
+    const io = new IntersectionObserver((entries) => {
+      for (const e of entries) if (e.isIntersecting) { e.target.classList.add('is-open'); io.unobserve(e.target); }
+    }, { rootMargin: '0px 0px -38% 0px' });
+    projs.forEach((p) => io.observe(p));
+  } else {
+    projs.forEach((p) => p.classList.add('is-open'));
+  }
+</script>
+
 <style>
   .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  #projects { overflow: clip; }
   .list { display: grid; gap: clamp(2rem, 4vw, 3rem); }
-  .proj { --c: var(--cobalt); --t: #fff; background: var(--surface); border: 2px solid var(--edge); border-radius: 10px; box-shadow: 7px 7px 0 var(--edge); overflow: hidden; }
+  .proj { --c: var(--cobalt); --t: #fff; position: relative; background: var(--surface); border: 2px solid var(--edge); border-radius: 10px; box-shadow: 7px 7px 0 var(--edge); }
+  .proj__in { position: relative; border-radius: 8px; overflow: hidden; }
+
+  /* Doors. Only used when scripts run and motion is allowed; otherwise the container is simply open. */
+  .doors, .lamp { display: none; }
+  :global(.js-motion) .doors { display: flex; position: absolute; inset: -2px; perspective: 1800px; perspective-origin: 50% min(50%, 420px); pointer-events: none; z-index: 5; }
+  .door { position: relative; flex: 1; display: flex; flex-direction: column; justify-content: flex-start; gap: .6rem; padding: clamp(2.5rem, 7vw, 5rem) clamp(1rem, 4vw, 3rem); color: var(--t); border: 2px solid var(--edge);
+    background: repeating-linear-gradient(90deg, #0000 0 16px, #0000001f 16px 20px), var(--c);
+    transition: transform 1.25s cubic-bezier(.65, .02, .25, 1); backface-visibility: hidden; }
+  .door--l { transform-origin: 0 50%; border-radius: 10px 0 0 10px; align-items: flex-start; }
+  .door--r { transform-origin: 100% 50%; border-radius: 0 10px 10px 0; }
+  /* Lock rods and handles */
+  .door::before { content: ''; position: absolute; top: 4%; bottom: 4%; width: 6px; border-radius: 3px; background: var(--edge); opacity: .75; }
+  .door--l::before { right: 18px; } .door--r::before { left: 18px; }
+  .door::after { content: ''; position: absolute; top: 50%; width: 30px; height: 10px; margin-top: -5px; border-radius: 3px; background: var(--edge); }
+  .door--l::after { right: 6px; } .door--r::after { left: 6px; }
+  .door__no { font-size: clamp(3rem, 9vw, 7rem); font-weight: 800; line-height: .9; letter-spacing: -.04em; }
+  .door__ctx { font-size: clamp(.7rem, 1.4vw, .9rem); font-weight: 700; letter-spacing: .12em; text-transform: uppercase; }
+  .door__title { padding-left: clamp(1.4rem, 3vw, 2.4rem); font: 800 clamp(1.1rem, 3vw, 2.4rem)/1.05 var(--font-display); letter-spacing: -.03em; text-wrap: balance; }
+  .door__hint { padding-left: clamp(1.4rem, 3vw, 2.4rem); font-size: .7rem; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; opacity: 0; }
+  .proj.is-open .door--l { transform: rotateY(-104deg); }
+  .proj.is-open .door--r { transform: rotateY(104deg); }
+
+  /* The light inside comes on once the doors are moving. */
+  :global(.js-motion) .lamp { display: block; position: absolute; left: 50%; top: 0; width: min(46%, 22rem); height: 7px; margin-left: calc(min(46%, 22rem) / -2); border-radius: 0 0 6px 6px; background: #4a4438; z-index: 2; transition: background .2s ease .55s, box-shadow .4s ease .55s; }
+  .proj.is-open .lamp { background: #fff6c7; box-shadow: 0 0 28px 10px #ffe98a99, 0 6px 60px 26px #ffe98a44; }
+  :global(.js-motion) .proj:not(.is-open) .proj__in { filter: brightness(.16) saturate(.4); }
+  :global(.js-motion) .proj.is-open .proj__in { animation: light-on 1s .5s both; }
+  @keyframes light-on { 0% { filter: brightness(.16) saturate(.4); } 18% { filter: brightness(.95); } 30% { filter: brightness(.4); } 46% { filter: brightness(1.05); } 100% { filter: none; } }
   .proj--orange { --c: var(--orange); --t: #15120f; }
   .proj--green { --c: var(--green); --t: #fff; }
-  .proj__head { padding: clamp(1.2rem, 3vw, 2rem) clamp(1.1rem, 3vw, 2.2rem); color: var(--t); border-bottom: 2px solid var(--edge);
+  .proj__head { position: relative; padding: clamp(1.2rem, 3vw, 2rem) clamp(1.1rem, 3vw, 2.2rem); color: var(--t); border-bottom: 2px solid var(--edge);
     background: repeating-linear-gradient(90deg, #0000 0 12px, #0000001c 12px 15px), var(--c); }
   .proj__ctx { font-size: .78rem; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; }
   h3 { margin-top: .6rem; font-size: clamp(1.6rem, 3.6vw, 2.8rem); font-weight: 800; text-wrap: balance; }

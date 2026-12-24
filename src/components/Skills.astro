@@ -4,17 +4,22 @@ import SectionHead from './SectionHead.astro';
 // A skill group takes the colour of the first container it is linked to.
 const groupOf = (tags: string[]) => stack.find((s) => s.id === tags[0])?.group ?? 'platform';
 ---
-<section class="section section--alt" id="skills">
+<section class="section hold" id="skills">
+  <div class="hold__rail" aria-hidden="true"><span></span></div>
   <div class="wrap">
-    <SectionHead n="02" label="Skills" title="What is inside the containers." />
-    <p class="hint" data-reveal>Select a container in the yard at the top and the matching rows here are outlined.</p>
+    <SectionHead n="02" label="Cargo hold" title="What is inside the containers." />
+    <p class="hint" data-reveal>Scroll and the crane lowers each container into the hold. Select a container in the yard at the top and the matching ones here are outlined.</p>
     <ul class="rows">
       {skills.map((s) => (
-        <li class={`row row--${groupOf(s.tags)}`} data-tags={s.tags.join(' ')} data-reveal>
-          <h3 class="row__area">{s.area}</h3>
-          <ul class="row__items">
-            {s.items.map((i) => <li class="chip">{i}</li>)}
-          </ul>
+        <li class="slot" data-scrub="enter" data-tags={s.tags.join(' ')}>
+          <span class="cable" aria-hidden="true"></span>
+          <div class={`row row--${groupOf(s.tags)}`}>
+            <h3 class="row__area">{s.area}</h3>
+            <ul class="row__items">
+              {s.items.map((i) => <li class="chip">{i}</li>)}
+            </ul>
+            <span class="row__door" aria-hidden="true"></span>
+          </div>
         </li>
       ))}
     </ul>
@@ -22,19 +27,37 @@ const groupOf = (tags: string[]) => stack.find((s) => s.id === tags[0])?.group ?
 </section>
 
 <style>
-  .hint { margin: -1rem 0 2rem; color: var(--muted); max-width: 40rem; }
-  .rows { list-style: none; margin: 0; padding: 0; display: grid; gap: .9rem; }
-  .row { --c: var(--yellow); --t: #15120f; display: grid; grid-template-columns: minmax(0, 19rem) minmax(0, 1fr); background: var(--surface); border: 2px solid var(--edge); border-radius: 8px; overflow: hidden; }
-  .row--cloud { --c: var(--cobalt); --t: #fff; }
+  /* Inside the hull: ribs on the walls, a crane rail overhead. */
+  .hold { position: relative; overflow: clip; background-color: var(--bg-2); border-block: 2px solid var(--edge);
+    background-image: repeating-linear-gradient(90deg, transparent 0 138px, color-mix(in srgb, var(--edge) 12%, transparent) 138px 142px); }
+  .hold__rail { position: absolute; left: 0; right: 0; top: 18px; height: 12px; background: var(--yellow); border-block: 2px solid var(--edge); }
+  .hold__rail span { position: absolute; top: -6px; left: calc(8% + var(--p, 0) * 84%); width: 44px; height: 22px; background: var(--edge); border-radius: 3px; }
+  :global([data-theme='dark']) .hold__rail span { background: #5a6480; }
+
+  .hint { margin: -1rem 0 2.4rem; color: var(--muted); max-width: 42rem; }
+  .rows { list-style: none; margin: 0; padding: 0; display: grid; gap: .9rem; isolation: isolate; }
+  .slot { --t: 1; position: relative; border-radius: 8px; }
+  /* The container is lowered on a cable as it scrolls into view. */
+  .slot .row { transform: translateY(calc((1 - var(--t)) * -90px)) rotate(calc((1 - var(--t)) * -1.5deg)); opacity: calc(var(--t) * 4); }
+  .cable { position: absolute; left: 50%; bottom: 100%; width: 3px; height: 110px; margin-left: -1px; z-index: 0; background: var(--edge); transform-origin: 50% 100%; transform: translateY(calc((1 - var(--t)) * -90px)); opacity: calc((1 - var(--t)) * 6 * var(--t)); pointer-events: none; }
+
+  .row { --c: var(--yellow); --tx: #15120f; position: relative; z-index: 1; display: grid; grid-template-columns: minmax(0, 19rem) minmax(0, 1fr) 26px; background: var(--surface); border: 2px solid var(--edge); border-radius: 8px; overflow: hidden; }
+  .row--cloud { --c: var(--cobalt); --tx: #fff; }
   .row--delivery { --c: var(--orange); }
-  .row--data { --c: var(--green); --t: #fff; }
-  .row--observability { --c: var(--crimson); --t: #fff; }
-  .row__area { display: flex; align-items: center; padding: 1rem 1.2rem; font: 800 1.02rem/1.2 var(--font-mono); letter-spacing: .03em; text-transform: uppercase; color: var(--t); border-right: 2px solid var(--edge);
+  .row--data { --c: var(--green); --tx: #fff; }
+  .row--observability { --c: var(--crimson); --tx: #fff; }
+  .row__area { display: flex; align-items: center; padding: 1rem 1.2rem; font: 800 1.02rem/1.2 var(--font-mono); letter-spacing: .03em; text-transform: uppercase; color: var(--tx); border-right: 2px solid var(--edge);
     background: repeating-linear-gradient(90deg, #0000 0 8px, #00000020 8px 10px), var(--c); }
   .row__items { list-style: none; margin: 0; padding: .9rem 1.1rem; display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; }
   .row__items .chip { background: var(--bg); }
+  /* Door end of the container */
+  .row__door { border-left: 2px solid var(--edge); background: linear-gradient(var(--edge), var(--edge)) 50% 50% / 4px 60% no-repeat, var(--c); }
+
   @media (max-width: 760px) {
     .row { grid-template-columns: 1fr; }
     .row__area { border-right: 0; border-bottom: 2px solid var(--edge); padding: .7rem 1rem; font-size: .92rem; }
+    .row__door { display: none; }
+    .slot .row { transform: translateY(calc((1 - var(--t)) * -60px)); }
+    .cable { transform: translateY(calc((1 - var(--t)) * -60px)); }
   }
 </style>

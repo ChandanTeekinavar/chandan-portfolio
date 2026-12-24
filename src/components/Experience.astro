@@ -1,47 +1,103 @@
 ---
-import { experience } from '../data/profile';
+import { experience, person } from '../data/profile';
 import SectionHead from './SectionHead.astro';
+
+// A voyage reads from the port of departure to the current position.
+const legs = [...experience].reverse();
+const WAVES = 3;
+const pts = Array.from({ length: 121 }, (_, i) => {
+  const y = (i / 120) * 1000;
+  const x = 30 + 16 * Math.sin((i / 120) * Math.PI * 2 * WAVES);
+  return `${i ? 'L' : 'M'}${x.toFixed(1)} ${y.toFixed(1)}`;
+}).join('');
 ---
-<section class="section" id="experience">
+<section class="section chart" id="experience">
+  <svg class="rose" viewBox="-50 -50 100 100" aria-hidden="true">
+    <circle r="40" /><circle r="30" />
+    <path d="M0 -46L7 -7L46 0L7 7L0 46L-7 7L-46 0L-7 -7Z" class="rose__star" />
+    <path d="M0 -46L7 -7L0 0Z" class="rose__n" />
+    <text y="-30" text-anchor="middle">N</text>
+  </svg>
+
   <div class="wrap">
-    <SectionHead n="03" label="Experience" title="Where I have shipped." />
-    <ol class="jobs">
-      {experience.map((j) => (
-        <li class="job" data-reveal>
-          <div class="job__when">
-            <p class="job__period mono">{j.period}</p>
-            {j.current && <p class="job__now mono"><span aria-hidden="true"></span>Current</p>}
-            <p class="job__place">{j.place}</p>
-          </div>
-          <div class="job__body">
-            <h3>{j.role}</h3>
-            <p class="job__co">{j.company}</p>
-            <p class="job__sum">{j.summary}</p>
-            <ul class="impact">
-              {j.impact.map((i) => (
-                <li><strong>{i.metric}</strong><span>{i.text}</span></li>
-              ))}
-            </ul>
-            <ul class="more">
-              {j.more.map((m) => <li>{m}</li>)}
-            </ul>
-          </div>
+    <SectionHead n="03" label="Sea route" title="Where I have shipped." />
+
+    <div class="voyage" data-scrub="through" data-wave={WAVES}>
+      <div class="route" aria-hidden="true">
+        <svg viewBox="0 0 60 1000" preserveAspectRatio="none"><path d={pts} /></svg>
+        <span class="vessel">
+          <svg viewBox="0 0 40 26"><path d="M2 14h36l-5 10H6z" /><rect x="9" y="6" width="8" height="8" /><rect x="18" y="6" width="8" height="8" class="b2" /><rect x="13" y="-1" width="8" height="7" class="b3" /></svg>
+        </span>
+      </div>
+
+      <ol class="legs">
+        {legs.map((j, i) => (
+          <li class="leg" data-reveal>
+            <span class="port" aria-hidden="true">
+              <svg viewBox="0 0 24 24"><circle cx="12" cy="5" r="2.5" /><path d="M12 7.5V21M5 13c0 5 3.5 8 7 8s7-3 7-8M8 11h8" /></svg>
+            </span>
+            <div class="leg__when">
+              <p class="leg__mark mono">{j.current ? 'Current position' : i === 0 ? 'Port of departure' : `Port ${i + 1}`}</p>
+              <p class="leg__period mono">{j.period}</p>
+              <p class="leg__place">{j.place}</p>
+            </div>
+            <div class="leg__body">
+              <h3>{j.role}</h3>
+              <p class="leg__co">{j.company}</p>
+              <p class="leg__sum">{j.summary}</p>
+              <ul class="impact">
+                {j.impact.map((m) => (
+                  <li><strong>{m.metric}</strong><span>{m.text}</span></li>
+                ))}
+              </ul>
+              <ul class="more">
+                {j.more.map((m) => <li>{m}</li>)}
+              </ul>
+            </div>
+          </li>
+        ))}
+        <li class="leg leg--next" data-reveal>
+          <span class="port port--next" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 21V4M6 5h11l-3 4 3 4H6" /></svg></span>
+          <p class="leg__mark mono">Next port</p>
+          <p class="leg__nexttext">{person.openTo}.</p>
         </li>
-      ))}
-    </ol>
+      </ol>
+    </div>
   </div>
 </section>
 
 <style>
-  .jobs { list-style: none; margin: 0; padding: 0; display: grid; gap: clamp(2.5rem, 5vw, 4rem); }
-  .job { display: grid; grid-template-columns: minmax(0, 15rem) minmax(0, 1fr); gap: clamp(1.5rem, 4vw, 4rem); padding-top: 1.6rem; border-top: 2px solid var(--edge); }
-  .job__period { font-weight: 700; font-size: .95rem; }
-  .job__now { display: inline-flex; align-items: center; gap: .45rem; margin-top: .6rem; padding: .25rem .6rem; font-size: .72rem; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; background: var(--green); color: #fff; border: 2px solid var(--edge); border-radius: 4px; }
-  .job__now span { width: 7px; height: 7px; border-radius: 50%; background: #fff; }
-  .job__place { margin-top: .6rem; color: var(--muted); font-size: .95rem; }
+  /* A nautical chart: faint grid, compass rose, dashed course line. */
+  .chart { position: relative; overflow: clip;
+    background-image: linear-gradient(color-mix(in srgb, var(--cobalt) 12%, transparent) 1px, transparent 1px), linear-gradient(90deg, color-mix(in srgb, var(--cobalt) 12%, transparent) 1px, transparent 1px);
+    background-size: 72px 72px; }
+  .rose { position: absolute; right: clamp(-2rem, 3vw, 4rem); top: clamp(1.5rem, 5vw, 4rem); width: clamp(110px, 16vw, 210px); color: var(--blue-ink); opacity: .55; transform: rotate(calc(var(--p, 0) * -90deg)); }
+  .rose circle { fill: none; stroke: currentColor; stroke-width: 1.5; stroke-dasharray: 3 4; }
+  .rose__star { fill: none; stroke: currentColor; stroke-width: 2; stroke-linejoin: round; }
+  .rose__n { fill: currentColor; }
+  .rose text { font: 800 11px var(--font-mono); fill: currentColor; }
+
+  .voyage { --t: 0; --x: 0; --rw: 70px; position: relative; padding-left: calc(var(--rw) + 1.6rem); }
+  .route { position: absolute; left: 0; top: 0; bottom: 0; width: var(--rw); }
+  .route > svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .route > svg path { fill: none; stroke: var(--blue-ink); stroke-width: 3; stroke-dasharray: 9 9; stroke-linecap: round; vector-effect: non-scaling-stroke; }
+  .vessel { position: absolute; left: calc(50% + var(--x) * 26.7%); top: calc(var(--t) * 100%); width: 46px; margin: -18px 0 0 -23px; transform: rotate(calc(var(--x) * -8deg)); filter: drop-shadow(3px 3px 0 var(--edge)); z-index: 2; }
+  .vessel svg { display: block; width: 100%; height: auto; overflow: visible; }
+  .vessel path { fill: var(--cobalt); stroke: var(--edge); stroke-width: 2; stroke-linejoin: round; }
+  .vessel rect { fill: var(--orange); stroke: var(--edge); stroke-width: 2; }
+  .vessel .b2 { fill: var(--yellow); } .vessel .b3 { fill: var(--green); }
+
+  .legs { list-style: none; margin: 0; padding: 0; display: grid; gap: clamp(2.5rem, 5vw, 4rem); }
+  .leg { position: relative; display: grid; grid-template-columns: minmax(0, 13rem) minmax(0, 1fr); gap: clamp(1.2rem, 3vw, 3rem); padding: 1.6rem clamp(1rem, 2.5vw, 2rem) 1.8rem; background: var(--bg); border: 2px solid var(--edge); border-radius: 10px; box-shadow: 6px 6px 0 var(--edge); }
+  .port { position: absolute; left: calc(-1.6rem - var(--rw) / 2 - 20px); top: 1.4rem; width: 40px; height: 40px; display: grid; place-items: center; background: var(--yellow); border: 2px solid var(--edge); border-radius: 50%; z-index: 1; }
+  .port svg { width: 22px; height: 22px; fill: none; stroke: #15120f; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .port--next { background: var(--orange); }
+  .leg__mark { display: inline-block; padding: .25rem .55rem; font-size: .7rem; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; background: var(--text); color: var(--bg); border-radius: 4px; }
+  .leg__period { margin-top: .8rem; font-weight: 700; font-size: .92rem; }
+  .leg__place { margin-top: .4rem; color: var(--muted); font-size: .95rem; }
   h3 { font-size: clamp(1.7rem, 3.4vw, 2.6rem); font-weight: 800; }
-  .job__co { margin-top: .4rem; font: 700 1.15rem var(--font-display); color: var(--blue-ink); }
-  .job__sum { margin-top: .9rem; font-size: 1.1rem; color: var(--muted); max-width: 44rem; }
+  .leg__co { margin-top: .4rem; font: 700 1.15rem var(--font-display); color: var(--blue-ink); }
+  .leg__sum { margin-top: .9rem; font-size: 1.1rem; color: var(--muted); max-width: 44rem; }
   .impact { list-style: none; margin: 1.8rem 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr)); gap: 1.4rem 2rem; }
   .impact li { display: grid; grid-template-columns: 6.2rem 1fr; gap: .9rem; align-items: start; }
   .impact strong { font: 800 2.1rem/1 var(--font-display); letter-spacing: -0.04em; }
@@ -51,9 +107,20 @@ import SectionHead from './SectionHead.astro';
   .impact li:nth-child(5n + 4) strong { color: var(--green-ink); }
   .impact span { font-size: .98rem; line-height: 1.45; }
   .more { margin: 1.8rem 0 0; padding: 1.1rem 0 0 1.2rem; border-top: 1px solid var(--line); color: var(--muted); display: grid; gap: .5rem; max-width: 48rem; }
-  @media (max-width: 820px) {
-    .job { grid-template-columns: 1fr; gap: 1.2rem; }
-    .job__when { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 1rem; }
-    .job__now, .job__place { margin-top: 0; }
+  .leg--next { display: block; box-shadow: none; border-style: dashed; }
+  .leg__nexttext { margin-top: .7rem; font: 700 clamp(1.2rem, 2.4vw, 1.7rem)/1.2 var(--font-display); }
+
+  @media (max-width: 900px) {
+    .leg { grid-template-columns: 1fr; gap: 1rem; }
+  }
+  @media (max-width: 600px) {
+    .voyage { --rw: 34px; padding-left: calc(var(--rw) + .9rem); }
+    .port { left: calc(-.9rem - var(--rw) / 2 - 15px); width: 30px; height: 30px; top: 1.2rem; }
+    .port svg { width: 16px; height: 16px; }
+    .vessel { width: 34px; margin: -14px 0 0 -17px; }
+    .leg { padding: 1.2rem .9rem 1.4rem; box-shadow: 4px 4px 0 var(--edge); }
+    .impact li { grid-template-columns: 5.2rem 1fr; }
+    .impact strong { font-size: 1.8rem; }
+    .rose { opacity: .3; }
   }
 </style>

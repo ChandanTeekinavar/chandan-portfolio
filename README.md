@@ -4,6 +4,8 @@ Personal portfolio of **Chandan M Teekinavar**, DevOps Engineer.
 
 The hero is a container yard: every tool I work with is a shipping container that a gantry crane drops into a pile. Visitors can grab and throw the containers, and selecting one shows what I did with that tool.
 
+The page is laid out as a tour of the ship: the captain's deck (About), the cargo hold where containers are lowered in as you scroll (Skills), a sea route with a ship that follows your scroll (Experience), containers whose doors swing open and whose light comes on (Projects), and an enquiry office with a boarding pass (Contact).
+
 Below the hero, a scroll-driven scene shows how I ship: a crane loads the containers onto a ship named Kubernetes, node by node, and the ship sails to production. A small cargo ship in the navigation bar tracks how far down the page you are.
 
 ## Stack
