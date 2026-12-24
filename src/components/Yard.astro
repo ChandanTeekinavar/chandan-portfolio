@@ -188,13 +188,21 @@ import { stack, stackGroups } from '../data/profile';
       document.addEventListener('visibilitychange', run);
       let rt = 0;
       new ResizeObserver(() => {
-        if (Math.abs(stage.clientWidth - W) < 8 && Math.abs(stage.clientHeight - H) < 8) return;
+        if (!started || (Math.abs(stage.clientWidth - W) < 8 && Math.abs(stage.clientHeight - H) < 8)) return;
         clearTimeout(rt);
         rt = window.setTimeout(() => { boxes.forEach((b, i) => { sizes[i] = { w: b.offsetWidth, h: b.offsetHeight }; }); drop(); }, 250);
       }).observe(stage);
       reduce.addEventListener('change', () => location.reload());
 
-      drop();
+      // Hold the first drop until the yard is on screen, so a phone visitor who has to scroll down to it still sees the containers fall.
+      let started = false;
+      const first = new IntersectionObserver((es) => {
+        if (!es[0].isIntersecting) return;
+        first.disconnect();
+        started = true;
+        drop();
+      }, { threshold: 0.35 });
+      first.observe(stage);
     };
 
     if (reduce.matches) fallback(); else start().catch(fallback);
