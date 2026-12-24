@@ -1,0 +1,285 @@
+---
+import { stack, stackGroups } from '../data/profile';
+---
+<div class="yardwrap">
+  <div class="yard" id="yard">
+    <div class="crane" aria-hidden="true">
+      <span class="crane__leg crane__leg--l"></span>
+      <span class="crane__leg crane__leg--r"></span>
+      <span class="crane__beam"></span>
+      <span class="crane__trolley"><span class="crane__cable"></span><span class="crane__spreader"></span></span>
+    </div>
+
+    <ul class="yard__boxes" aria-label="Tools I work with, shown as shipping containers. Select one to read what I did with it.">
+      {stack.map((t) => (
+        <li>
+          <button type="button" class={`box box--${t.group}`} data-id={t.id} data-group={stackGroups[t.group]} data-fact={t.fact}>
+            <span class="box__label">{t.label}</span>
+          </button>
+        </li>
+      ))}
+    </ul>
+
+    <div class="yard__ground" aria-hidden="true"></div>
+  </div>
+
+  <div class="manifest">
+    <div class="manifest__top">
+      <p class="manifest__tag mono" id="mf-group">Container yard</p>
+      <button type="button" class="redrop mono" id="redrop" hidden>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.6-5.9M20 4v5h-5"/></svg>
+        Drop again
+      </button>
+    </div>
+    <div aria-live="polite">
+      <p class="manifest__title" id="mf-title">I ship containers.</p>
+      <p class="manifest__fact" id="mf-fact">Each container is a tool I work with. Grab one and throw it around, or select it to see what I did with it.</p>
+    </div>
+  </div>
+</div>
+
+<script>
+  const stage = document.getElementById('yard');
+  if (stage) {
+    const boxes = Array.from(stage.querySelectorAll<HTMLButtonElement>('.box'));
+    const trolley = stage.querySelector<HTMLElement>('.crane__trolley')!;
+    const redrop = document.getElementById('redrop') as HTMLButtonElement;
+    const titleEl = document.getElementById('mf-title')!;
+    const groupEl = document.getElementById('mf-group')!;
+    const factEl = document.getElementById('mf-fact')!;
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
+    let suppressClick = false;
+
+    const select = (i: number) => {
+      const b = boxes[i];
+      boxes.forEach((x, j) => x.classList.toggle('is-open', j === i));
+      titleEl.textContent = b.textContent!.trim();
+      groupEl.textContent = b.dataset.group!;
+      groupEl.dataset.kind = b.className.match(/box--(\w+)/)![1];
+      factEl.textContent = b.dataset.fact!;
+      const id = b.dataset.id!;
+      document.querySelectorAll<HTMLElement>('[data-tags]').forEach((t) => t.classList.toggle('is-lit', t.dataset.tags!.split(' ').includes(id)));
+    };
+    boxes.forEach((b, i) => {
+      b.addEventListener('click', (e) => { if (suppressClick) { suppressClick = false; e.preventDefault(); return; } select(i); });
+      b.addEventListener('focus', () => { if (b.matches(':focus-visible')) select(i); });
+    });
+
+    const fallback = () => document.documentElement.classList.remove('js-motion');
+
+    const start = async () => {
+      const M = (await import('matter-js')).default;
+      const { Engine, Bodies, Composite, Constraint, Sleeping } = M;
+      const engine = Engine.create({ enableSleeping: true });
+      const world = engine.world;
+      const sizes = boxes.map((b) => ({ w: b.offsetWidth, h: b.offsetHeight }));
+      const T = 300, GROUND = 14, STEP = 1000 / 60;
+      let W = 0, H = 0;
+      let walls: any[] = [];
+      let bodies: any[] = [];
+      let timers: number[] = [];
+      let dropping = false, visible = true, raf = 0, last = 0, acc = 0;
+      let held: { con: any; i: number; sx: number; sy: number; moved: boolean; id: number } | null = null;
+
+      stage.classList.add('is-live');
+
+      const buildWalls = () => {
+        W = stage.clientWidth; H = stage.clientHeight;
+        Composite.remove(world, walls);
+        const o = { isStatic: true, friction: 0.8 };
+        walls = [
+          Bodies.rectangle(W / 2, H - GROUND + T / 2, W + T * 2, T, o),
+          Bodies.rectangle(-T / 2, H / 2 - 1000, T, H + 3000, o),
+          Bodies.rectangle(W + T / 2, H / 2 - 1000, T, H + 3000, o),
+          Bodies.rectangle(W / 2, -900 - T / 2, W + T * 2, T, o),
+        ];
+        Composite.add(world, walls);
+      };
+
+      const sync = () => {
+        bodies.forEach((b, i) => {
+          if (!b) return;
+          const s = sizes[i];
+          boxes[i].style.transform = `translate(${(b.position.x - s.w / 2).toFixed(1)}px,${(b.position.y - s.h / 2).toFixed(1)}px) rotate(${b.angle.toFixed(3)}rad)`;
+        });
+      };
+
+      const frame = (now: number) => {
+        raf = 0;
+        acc += Math.min(now - last, 50); last = now;
+        let n = 0;
+        while (acc >= STEP && n < 3) { Engine.update(engine, STEP); acc -= STEP; n++; }
+        if (n === 3) acc = 0;
+        sync();
+        run();
+      };
+      const run = () => {
+        if (raf || !visible || document.hidden) return;
+        if (!dropping && !held && bodies.every((b) => !b || b.isSleeping)) return;
+        last = performance.now();
+        raf = requestAnimationFrame(frame);
+      };
+      const wake = () => { bodies.forEach((b) => b && Sleeping.set(b, false)); run(); };
+
+      const drop = () => {
+        timers.forEach(clearTimeout); timers = [];
+        Composite.remove(world, bodies.filter(Boolean));
+        bodies = boxes.map(() => null);
+        boxes.forEach((b) => b.classList.remove('is-in'));
+        buildWalls();
+        dropping = true;
+        redrop.hidden = true;
+        const order = boxes.map((_, i) => i).sort(() => Math.random() - 0.5);
+        order.forEach((i, k) => {
+          timers.push(window.setTimeout(() => {
+            const s = sizes[i];
+            const x = s.w / 2 + 14 + Math.random() * Math.max(1, W - s.w - 28);
+            trolley.style.transform = `translateX(${x.toFixed(0)}px)`;
+            const body = Bodies.rectangle(x, 46 + s.h / 2, s.w, s.h, { restitution: 0.12, friction: 0.7, frictionAir: 0.012, angle: (Math.random() - 0.5) * 0.35, chamfer: { radius: 3 } });
+            bodies[i] = body;
+            Composite.add(world, body);
+            boxes[i].classList.add('is-in');
+            if (k === order.length - 1) { dropping = false; redrop.hidden = false; }
+            run();
+          }, 250 + k * 170));
+        });
+        run();
+      };
+
+      boxes.forEach((el, i) => {
+        el.addEventListener('pointerdown', (e) => {
+          const body = bodies[i];
+          if (e.button || !body || held) return;
+          const r = stage.getBoundingClientRect();
+          const p = { x: e.clientX - r.left, y: e.clientY - r.top };
+          const con = Constraint.create({ pointA: p, bodyB: body, pointB: { x: p.x - body.position.x, y: p.y - body.position.y }, length: 0, stiffness: 0.14, damping: 0.12 });
+          Composite.add(world, con);
+          held = { con, i, sx: e.clientX, sy: e.clientY, moved: false, id: e.pointerId };
+          el.setPointerCapture(e.pointerId);
+          el.classList.add('is-held');
+          wake();
+        });
+        el.addEventListener('pointermove', (e) => {
+          if (!held || held.i !== i || held.id !== e.pointerId) return;
+          const r = stage.getBoundingClientRect();
+          held.con.pointA = { x: e.clientX - r.left, y: e.clientY - r.top };
+          if (Math.abs(e.clientX - held.sx) + Math.abs(e.clientY - held.sy) > 8) held.moved = true;
+        });
+        const release = (e: PointerEvent) => {
+          if (!held || held.i !== i || held.id !== e.pointerId) return;
+          Composite.remove(world, held.con);
+          if (held.moved && e.type === 'pointerup') { suppressClick = true; setTimeout(() => { suppressClick = false; }, 60); }
+          el.classList.remove('is-held');
+          held = null;
+          run();
+        };
+        el.addEventListener('pointerup', release);
+        el.addEventListener('pointercancel', release);
+      });
+
+      stage.addEventListener('pointermove', (e) => {
+        if (dropping || e.pointerType !== 'mouse') return;
+        const r = stage.getBoundingClientRect();
+        trolley.style.transform = `translateX(${Math.max(24, Math.min(r.width - 24, e.clientX - r.left)).toFixed(0)}px)`;
+      });
+
+      redrop.addEventListener('click', drop);
+      new IntersectionObserver((es) => { visible = es[0].isIntersecting; run(); }).observe(stage);
+      document.addEventListener('visibilitychange', run);
+      let rt = 0;
+      new ResizeObserver(() => {
+        if (Math.abs(stage.clientWidth - W) < 8 && Math.abs(stage.clientHeight - H) < 8) return;
+        clearTimeout(rt);
+        rt = window.setTimeout(() => { boxes.forEach((b, i) => { sizes[i] = { w: b.offsetWidth, h: b.offsetHeight }; }); drop(); }, 250);
+      }).observe(stage);
+      reduce.addEventListener('change', () => location.reload());
+
+      drop();
+    };
+
+    if (reduce.matches) fallback(); else start().catch(fallback);
+  }
+</script>
+
+<style>
+  .yardwrap { width: 100%; }
+  .yard { --u: 1; --rail: var(--edge); position: relative; width: 100%; height: clamp(430px, 62vh, 600px); }
+
+  /* Gantry crane */
+  .crane { position: absolute; inset: 0; pointer-events: none; }
+  .crane__leg { position: absolute; top: 14px; bottom: 14px; width: 6px; background: var(--rail); }
+  :global([data-theme='dark']) .yard { --rail: #4a5268; }
+  .crane__leg--l { left: -6px; }
+  .crane__leg--r { right: -6px; }
+  .crane__beam { position: absolute; left: -16px; right: -16px; top: 8px; height: 12px; background: var(--yellow); border: 2px solid var(--edge); border-radius: 2px; }
+  .crane__trolley { position: absolute; left: -19px; top: 4px; width: 38px; height: 20px; background: var(--rail); border-radius: 3px; transform: translateX(50cqw); transition: transform .16s ease-out; }
+  .yard { container-type: inline-size; }
+  .crane__cable { position: absolute; left: 50%; top: 100%; width: 2px; height: 16px; margin-left: -1px; background: var(--rail); }
+  .crane__spreader { position: absolute; left: 50%; top: calc(100% + 16px); width: 54px; height: 6px; margin-left: -27px; background: var(--rail); border-radius: 2px; }
+
+  .yard__ground { position: absolute; left: -16px; right: -16px; bottom: 0; height: 14px; border: 2px solid var(--edge); border-radius: 2px;
+    background: repeating-linear-gradient(-45deg, var(--yellow) 0 10px, #15120f 10px 20px); }
+
+  /* Without physics: a neat stack. */
+  .yard__boxes { list-style: none; margin: 0; padding: 0; position: absolute; left: 6px; right: 6px; bottom: 14px; top: 56px;
+    display: flex; flex-wrap: wrap-reverse; align-content: flex-start; justify-content: center; gap: 3px; }
+  .yard__boxes li { display: contents; }
+
+  .box {
+    --c: var(--cobalt); --t: #fff;
+    position: relative; display: inline-flex; align-items: center; justify-content: center; flex: none;
+    height: calc(54px * var(--u)); padding: 0 calc(26px * var(--u)) 0 calc(16px * var(--u));
+    font: 800 calc(13px * var(--u))/1 var(--font-mono); letter-spacing: .05em; text-transform: uppercase; white-space: nowrap;
+    color: var(--t); border: 2px solid var(--edge); border-radius: 4px;
+    background:
+      linear-gradient(var(--edge), var(--edge)) right calc(13px * var(--u)) top 0 / 2px 100% no-repeat,
+      linear-gradient(#0000 0 12%, #0002 12% 16%, #0000 16% 84%, #0002 84% 88%, #0000 88%),
+      repeating-linear-gradient(90deg, #0000 0 7px, #00000022 7px 9px),
+      var(--c);
+    cursor: grab; user-select: none; -webkit-user-select: none; touch-action: pan-y;
+    transform-origin: 50% 50%; will-change: transform;
+  }
+  .box::after { content: ''; position: absolute; right: calc(4px * var(--u)); top: 22%; bottom: 22%; width: 3px; border-radius: 2px; background: var(--edge); opacity: .7; }
+  .box--cloud { --c: var(--cobalt); --t: #fff; }
+  .box--delivery { --c: var(--orange); --t: #15120f; }
+  .box--platform { --c: var(--yellow); --t: #15120f; }
+  .box--data { --c: var(--green); --t: #fff; }
+  .box--observability { --c: var(--crimson); --t: #fff; }
+  .box__label { position: relative; padding: .2em .1em; }
+  .box:hover { filter: brightness(1.08); }
+  .box.is-held { cursor: grabbing; z-index: 30; box-shadow: 0 14px 24px #0005; }
+  .box.is-open { outline: 3px solid var(--text); outline-offset: 3px; z-index: 20; }
+  .box:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; z-index: 25; }
+
+  /* Static stack grows with its content instead of using the fixed stage height. */
+  .yard:not(.is-live) { height: auto; padding: 56px 6px 14px; }
+  .yard:not(.is-live) .yard__boxes { position: static; }
+
+  /* With physics */
+  .yard.is-live .yard__boxes { display: block; inset: 0; }
+  .yard.is-live .box { position: absolute; left: 0; top: 0; }
+  :global(.js-motion) .yard:not(.is-live) { height: clamp(430px, 62vh, 600px); padding: 0; }
+  :global(.js-motion) .yard:not(.is-live) .yard__boxes { position: absolute; }
+  :global(.js-motion) .box { opacity: 0; }
+  :global(.js-motion) .box.is-in { opacity: 1; }
+
+  .manifest { margin-top: 1.4rem; padding: 1rem 1.2rem 1.1rem; min-height: 9.6rem; background: var(--surface); border: 2px solid var(--edge); border-radius: 8px; box-shadow: 5px 5px 0 var(--edge); }
+  .manifest__top { display: flex; align-items: center; justify-content: space-between; gap: 1rem; min-height: 36px; }
+  .manifest__tag { font-size: .72rem; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; padding: .25rem .55rem; border: 2px solid var(--edge); border-radius: 4px; background: var(--yellow); color: #15120f; }
+  .manifest__tag[data-kind='cloud'] { background: var(--cobalt); color: #fff; }
+  .manifest__tag[data-kind='delivery'] { background: var(--orange); }
+  .manifest__tag[data-kind='data'] { background: var(--green); color: #fff; }
+  .manifest__tag[data-kind='observability'] { background: var(--crimson); color: #fff; }
+  .redrop { display: inline-flex; align-items: center; gap: .4rem; min-height: 36px; padding: 0 .7rem; font-size: .76rem; font-weight: 700; color: var(--text); background: transparent; border: 2px solid var(--edge); border-radius: 6px; cursor: pointer; }
+  .redrop[hidden] { display: none; }
+  .redrop:hover { background: var(--yellow); color: #15120f; }
+  .redrop svg { width: 14px; height: 14px; }
+  .manifest__title { margin-top: .6rem; font: 800 1.5rem/1.1 var(--font-display); letter-spacing: -0.02em; }
+  .manifest__fact { margin-top: .35rem; color: var(--muted); font-size: .98rem; }
+
+  @media (max-width: 560px) {
+    .yard { --u: .7; height: 500px; }
+    .manifest__tag, .redrop { white-space: nowrap; }
+    .manifest { padding-inline: .9rem; }
+  }
+</style>

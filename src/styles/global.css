@@ -1,37 +1,36 @@
 :root {
-  --bg: #080d18;
-  --bg-2: #0d1424;
-  --surface: #111a2e;
-  --line: #22304d;
-  --text: #e8eef8;
-  --muted: #9aa8c0;
-  --green: #3ddc97;
-  --amber: #ffb84d;
-  --cyan: #62c9ff;
-  --coral: #ff8f8f;
-  --ice: #c5d2ea;
-  --on-accent: #04130c;
-  --font-display: 'Space Grotesk Variable', 'Space Grotesk', system-ui, sans-serif;
+  /* Day shift (default) */
+  --bg: #f3ede2;
+  --bg-2: #e8dfcf;
+  --surface: #fffaf0;
+  --text: #15120f;
+  --muted: #574f44;
+  --edge: #15120f;            /* outlines and hard shadows */
+  --line: #cfc5b3;            /* hairlines */
+  --focus: #2447e8;
+  --orange: #ff6b35;
+  --cobalt: #2447e8;
+  --green: #17805a;
+  --yellow: #f9c22e;
+  --crimson: #cf2e50;
+  --font-display: 'Bricolage Grotesque Variable', 'Bricolage Grotesque', system-ui, sans-serif;
   --font-body: 'Inter Variable', 'Inter', system-ui, sans-serif;
   --font-mono: 'JetBrains Mono Variable', 'JetBrains Mono', ui-monospace, monospace;
-  --wrap: 1180px;
+  --wrap: 1240px;
   --nav-h: 64px;
-  color-scheme: dark;
-}
-:root[data-theme='light'] {
-  --bg: #f5f6f2;
-  --bg-2: #eceee8;
-  --surface: #ffffff;
-  --line: #d3d9e2;
-  --text: #0e1626;
-  --muted: #4a576c;
-  --green: #08744a;
-  --amber: #9a5600;
-  --cyan: #0b63a0;
-  --coral: #b3261e;
-  --ice: #44526b;
-  --on-accent: #ffffff;
   color-scheme: light;
+}
+:root[data-theme='dark'] {
+  /* Night shift */
+  --bg: #10131b;
+  --bg-2: #181c27;
+  --surface: #1f2432;
+  --text: #f3ede2;
+  --muted: #b3ac9f;
+  --edge: #05060a;
+  --line: #2f3545;
+  --focus: #f9c22e;
+  color-scheme: dark;
 }
 
 *, *::before, *::after { box-sizing: border-box; }
@@ -46,35 +45,37 @@ body {
   -webkit-font-smoothing: antialiased;
   overflow-x: hidden;
 }
-h1, h2, h3 { font-family: var(--font-display); line-height: 1.08; margin: 0; letter-spacing: -0.02em; }
+h1, h2, h3 { font-family: var(--font-display); line-height: 1; margin: 0; letter-spacing: -0.03em; }
 p { margin: 0; }
 a { color: inherit; }
 img, svg { max-width: 100%; }
 .mono { font-family: var(--font-mono); }
 .wrap { width: min(100% - 2.5rem, var(--wrap)); margin-inline: auto; }
 
-:focus-visible { outline: 2px solid var(--amber); outline-offset: 3px; border-radius: 4px; }
+:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; border-radius: 4px; }
 
 .skip {
   position: absolute; left: 1rem; top: -4rem; z-index: 100;
-  background: var(--green); color: var(--on-accent); padding: .6rem 1rem; border-radius: 8px; font-weight: 600;
+  background: var(--text); color: var(--bg); padding: .6rem 1rem; border-radius: 6px; font-weight: 600;
 }
 .skip:focus { top: 1rem; }
 
 .btn {
   display: inline-flex; align-items: center; gap: .55rem;
-  min-height: 48px; padding: .7rem 1.25rem;
-  border-radius: 10px; border: 1px solid var(--line);
-  font: 600 .98rem/1 var(--font-body); text-decoration: none; color: var(--text);
+  min-height: 52px; padding: .75rem 1.35rem;
+  border-radius: 8px; border: 2px solid var(--edge);
+  font: 700 1rem/1 var(--font-body); text-decoration: none; color: var(--text);
   background: var(--surface);
-  transition: transform .15s ease, border-color .15s ease, background .15s ease;
+  box-shadow: 4px 4px 0 var(--edge);
+  transition: transform .12s ease, box-shadow .12s ease, background .12s ease;
+  cursor: pointer;
 }
-.btn:hover { transform: translateY(-2px); border-color: var(--green); }
-.btn--primary { background: var(--green); color: var(--on-accent); border-color: var(--green); }
-.btn--primary:hover { border-color: var(--text); }
+.btn:hover { transform: translate(-2px, -2px); box-shadow: 6px 6px 0 var(--edge); }
+.btn:active { transform: translate(3px, 3px); box-shadow: 1px 1px 0 var(--edge); }
+.btn--primary { background: var(--orange); color: #15120f; }
 .btn svg { width: 18px; height: 18px; flex: none; }
 
-.is-lit { outline: 1px solid var(--amber); outline-offset: 4px; border-radius: 10px; }
+.is-lit { outline: 3px solid var(--orange); outline-offset: 4px; border-radius: 8px; }
 
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
