@@ -2,8 +2,8 @@
 import { experience, person } from '../data/profile';
 import SectionHead from './SectionHead.astro';
 
-// A voyage reads from the port of departure to the current position.
-const legs = [...experience].reverse();
+// Newest first, the way a recruiter reads it: the next port, the current position, then back to where the voyage began.
+const legs = experience;
 const WAVES = 3;
 const pts = Array.from({ length: 121 }, (_, i) => {
   const y = (i / 120) * 1000;
@@ -31,13 +31,18 @@ const pts = Array.from({ length: 121 }, (_, i) => {
       </div>
 
       <ol class="legs">
+        <li class="leg leg--next" data-reveal>
+          <span class="port port--next" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 21V4M6 5h11l-3 4 3 4H6" /></svg></span>
+          <p class="leg__mark mono">Next port</p>
+          <p class="leg__nexttext">{person.openTo}.</p>
+        </li>
         {legs.map((j, i) => (
           <li class="leg" data-reveal>
             <span class="port" aria-hidden="true">
               <svg viewBox="0 0 24 24"><circle cx="12" cy="5" r="2.5" /><path d="M12 7.5V21M5 13c0 5 3.5 8 7 8s7-3 7-8M8 11h8" /></svg>
             </span>
             <div class="leg__when">
-              <p class="leg__mark mono">{j.current ? 'Current position' : i === 0 ? 'Port of departure' : `Port ${i + 1}`}</p>
+              <p class="leg__mark mono">{j.current ? 'Current position' : i === legs.length - 1 ? 'Where I set sail' : 'Earlier port'}</p>
               <p class="leg__period mono">{j.period}</p>
               <p class="leg__place">{j.place}</p>
             </div>
@@ -56,11 +61,6 @@ const pts = Array.from({ length: 121 }, (_, i) => {
             </div>
           </li>
         ))}
-        <li class="leg leg--next" data-reveal>
-          <span class="port port--next" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 21V4M6 5h11l-3 4 3 4H6" /></svg></span>
-          <p class="leg__mark mono">Next port</p>
-          <p class="leg__nexttext">{person.openTo}.</p>
-        </li>
       </ol>
     </div>
   </div>
