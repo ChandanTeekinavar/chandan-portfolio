@@ -1,12 +1,12 @@
 :root {
   /* Day shift (default) */
-  --bg: #f3ede2;
-  --bg-2: #e8dfcf;
-  --surface: #fffaf0;
-  --text: #15120f;
-  --muted: #574f44;
-  --edge: #15120f;            /* outlines and hard shadows */
-  --line: #cfc5b3;            /* hairlines */
+  --bg: #dcefff;
+  --bg-2: #c6e2fb;
+  --surface: #ffffff;
+  --text: #0b2545;
+  --muted: #3a506c;
+  --edge: #0b2545;            /* outlines and hard shadows */
+  --line: #a9c8e6;            /* hairlines */
   --focus: #2447e8;
   --orange: #ff6b35;
   --cobalt: #2447e8;
@@ -15,9 +15,22 @@
   --crimson: #cf2e50;
   /* Text-safe versions of the accent colours */
   --blue-ink: #2447e8;
-  --orange-ink: #c2410c;
-  --green-ink: #17805a;
-  --red-ink: #cf2e50;
+  --orange-ink: #a03408;
+  --green-ink: #0f6647;
+  --red-ink: #ad1f40;
+  /* Day-only looks. The dark theme resets these to `initial`, so each use falls back to its own value there. */
+  --primary: #2447e8;
+  --primary-ink: #ffffff;
+  --btn-radius: 999px;
+  --btn-shadow: 0 8px 18px rgb(11 37 69 / .18);
+  --btn-shadow-hover: 0 12px 24px rgb(11 37 69 / .24);
+  --btn-shadow-active: 0 3px 8px rgb(11 37 69 / .2);
+  --btn-lift: translateY(-2px);
+  --btn-press: translateY(1px);
+  --card-shadow: 0 14px 32px rgb(11 37 69 / .16);
+  --drop: 0 4px 5px rgb(11 37 69 / .3);
+  --paper: #ffffff;
+  --cloud-edge: transparent;
   --font-display: 'Bricolage Grotesque Variable', 'Bricolage Grotesque', system-ui, sans-serif;
   --font-body: 'Inter Variable', 'Inter', system-ui, sans-serif;
   --font-mono: 'JetBrains Mono Variable', 'JetBrains Mono', ui-monospace, monospace;
@@ -39,6 +52,18 @@
   --orange-ink: #ff8a5c;
   --green-ink: #45c994;
   --red-ink: #ff7d98;
+  --primary: initial;
+  --primary-ink: initial;
+  --btn-radius: initial;
+  --btn-shadow: initial;
+  --btn-shadow-hover: initial;
+  --btn-shadow-active: initial;
+  --btn-lift: initial;
+  --btn-press: initial;
+  --card-shadow: initial;
+  --drop: initial;
+  --paper: initial;
+  --cloud-edge: initial;
   color-scheme: dark;
 }
 
@@ -72,16 +97,16 @@ img, svg { max-width: 100%; }
 .btn {
   display: inline-flex; align-items: center; gap: .55rem;
   min-height: 52px; padding: .75rem 1.35rem;
-  border-radius: 8px; border: 2px solid var(--edge);
+  border-radius: var(--btn-radius, 8px); border: 2px solid var(--edge);
   font: 700 1rem/1 var(--font-body); text-decoration: none; color: var(--text);
   background: var(--surface);
-  box-shadow: 4px 4px 0 var(--edge);
+  box-shadow: var(--btn-shadow, 4px 4px 0 var(--edge));
   transition: transform .12s ease, box-shadow .12s ease, background .12s ease;
   cursor: pointer;
 }
-.btn:hover { transform: translate(-2px, -2px); box-shadow: 6px 6px 0 var(--edge); }
-.btn:active { transform: translate(3px, 3px); box-shadow: 1px 1px 0 var(--edge); }
-.btn--primary { background: var(--orange); color: #15120f; }
+.btn:hover { transform: var(--btn-lift, translate(-2px, -2px)); box-shadow: var(--btn-shadow-hover, 6px 6px 0 var(--edge)); }
+.btn:active { transform: var(--btn-press, translate(3px, 3px)); box-shadow: var(--btn-shadow-active, 1px 1px 0 var(--edge)); }
+.btn--primary { background: var(--primary, var(--orange)); color: var(--primary-ink, #15120f); border-color: var(--primary, var(--edge)); }
 .btn svg { width: 18px; height: 18px; flex: none; }
 
 .section { padding: clamp(4rem, 9vw, 7rem) 0; }
@@ -95,14 +120,16 @@ img, svg { max-width: 100%; }
 :root[data-theme='dark'] body::after { background: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20width%3D%27760%27%20height%3D%27760%27%3E%3Cdefs%3E%3CradialGradient%20id%3D%27g%27%3E%3Cstop%20offset%3D%270%27%20stop-color%3D%27%23fff%27%20stop-opacity%3D%27.75%27%2F%3E%3Cstop%20offset%3D%27.35%27%20stop-color%3D%27%23cfdcff%27%20stop-opacity%3D%27.22%27%2F%3E%3Cstop%20offset%3D%271%27%20stop-color%3D%27%23cfdcff%27%20stop-opacity%3D%270%27%2F%3E%3C%2FradialGradient%3E%3CradialGradient%20id%3D%27y%27%3E%3Cstop%20offset%3D%270%27%20stop-color%3D%27%23fff%27%20stop-opacity%3D%27.75%27%2F%3E%3Cstop%20offset%3D%27.35%27%20stop-color%3D%27%23ffe9a8%27%20stop-opacity%3D%27.25%27%2F%3E%3Cstop%20offset%3D%271%27%20stop-color%3D%27%23ffe9a8%27%20stop-opacity%3D%270%27%2F%3E%3C%2FradialGradient%3E%3C%2Fdefs%3E%3Ccircle%20cx%3D%27701%27%20cy%3D%27110%27%20r%3D%277%27%20fill%3D%27url(%23g)%27%2F%3E%3Ccircle%20cx%3D%27701%27%20cy%3D%27110%27%20r%3D%271.2%27%20fill%3D%27%23fff%27%2F%3E%3Cpath%20transform%3D%27translate(701%20110)%27%20d%3D%27M0%20-6.6L0.8%20-0.8L6.6%200L0.8%200.8L0%206.6L-0.8%200.8L-6.6%200L-0.8%20-0.8Z%27%20fill%3D%27%23fff%27%20opacity%3D%27.9%27%2F%3E%3Ccircle%20cx%3D%27371%27%20cy%3D%27606%27%20r%3D%279%27%20fill%3D%27url(%23g)%27%2F%3E%3Ccircle%20cx%3D%27371%27%20cy%3D%27606%27%20r%3D%271.5%27%20fill%3D%27%23fff%27%2F%3E%3Cpath%20transform%3D%27translate(371%20606)%27%20d%3D%27M0%20-8.3L1.0%20-1.0L8.3%200L1.0%201.0L0%208.3L-1.0%201.0L-8.3%200L-1.0%20-1.0Z%27%20fill%3D%27%23fff%27%20opacity%3D%27.9%27%2F%3E%3Ccircle%20cx%3D%27523%27%20cy%3D%27552%27%20r%3D%2711%27%20fill%3D%27url(%23y)%27%2F%3E%3Ccircle%20cx%3D%27523%27%20cy%3D%27552%27%20r%3D%271.9%27%20fill%3D%27%23fff%27%2F%3E%3Cpath%20transform%3D%27translate(523%20552)%27%20d%3D%27M0%20-10.4L1.3%20-1.3L10.4%200L1.3%201.3L0%2010.4L-1.3%201.3L-10.4%200L-1.3%20-1.3Z%27%20fill%3D%27%23fff%27%20opacity%3D%27.9%27%2F%3E%3Ccircle%20cx%3D%27252%27%20cy%3D%27679%27%20r%3D%278%27%20fill%3D%27url(%23y)%27%2F%3E%3Ccircle%20cx%3D%27252%27%20cy%3D%27679%27%20r%3D%271.3%27%20fill%3D%27%23fff%27%2F%3E%3Cpath%20transform%3D%27translate(252%20679)%27%20d%3D%27M0%20-7.2L0.9%20-0.9L7.2%200L0.9%200.9L0%207.2L-0.9%200.9L-7.2%200L-0.9%20-0.9Z%27%20fill%3D%27%23fff%27%20opacity%3D%27.9%27%2F%3E%3Ccircle%20cx%3D%2772%27%20cy%3D%27639%27%20r%3D%277%27%20fill%3D%27url(%23g)%27%2F%3E%3Ccircle%20cx%3D%2772%27%20cy%3D%27639%27%20r%3D%271.2%27%20fill%3D%27%23fff%27%2F%3E%3Ccircle%20cx%3D%27300%27%20cy%3D%27335%27%20r%3D%2710%27%20fill%3D%27url(%23y)%27%2F%3E%3Ccircle%20cx%3D%27300%27%20cy%3D%27335%27%20r%3D%271.7%27%20fill%3D%27%23fff%27%2F%3E%3Ccircle%20cx%3D%27688%27%20cy%3D%27302%27%20r%3D%277%27%20fill%3D%27url(%23g)%27%2F%3E%3Ccircle%20cx%3D%27688%27%20cy%3D%27302%27%20r%3D%271.2%27%20fill%3D%27%23fff%27%2F%3E%3Ccircle%20cx%3D%27406%27%20cy%3D%2766%27%20r%3D%2710%27%20fill%3D%27url(%23y)%27%2F%3E%3Ccircle%20cx%3D%27406%27%20cy%3D%2766%27%20r%3D%271.7%27%20fill%3D%27%23fff%27%2F%3E%3Ccircle%20cx%3D%27322%27%20cy%3D%27496%27%20r%3D%2711%27%20fill%3D%27url(%23g)%27%2F%3E%3Ccircle%20cx%3D%27322%27%20cy%3D%27496%27%20r%3D%271.9%27%20fill%3D%27%23fff%27%2F%3E%3Ccircle%20cx%3D%27287%27%20cy%3D%27583%27%20r%3D%2712%27%20fill%3D%27url(%23g)%27%2F%3E%3Ccircle%20cx%3D%27287%27%20cy%3D%27583%27%20r%3D%272%27%20fill%3D%27%23fff%27%2F%3E%3Ccircle%20cx%3D%27107%27%20cy%3D%27138%27%20r%3D%277%27%20fill%3D%27url(%23y)%27%2F%3E%3Ccircle%20cx%3D%27107%27%20cy%3D%27138%27%20r%3D%271.1%27%20fill%3D%27%23fff%27%2F%3E%3Ccircle%20cx%3D%2725%27%20cy%3D%2789%27%20r%3D%2711%27%20fill%3D%27url(%23g)%27%2F%3E%3Ccircle%20cx%3D%2725%27%20cy%3D%2789%27%20r%3D%271.9%27%20fill%3D%27%23fff%27%2F%3E%3Ccircle%20cx%3D%27534%27%20cy%3D%27224%27%20r%3D%2710%27%20fill%3D%27url(%23y)%27%2F%3E%3Ccircle%20cx%3D%27534%27%20cy%3D%27224%27%20r%3D%271.7%27%20fill%3D%27%23fff%27%2F%3E%3Ccircle%20cx%3D%27731%27%20cy%3D%27194%27%20r%3D%2711%27%20fill%3D%27url(%23g)%27%2F%3E%3Ccircle%20cx%3D%27731%27%20cy%3D%27194%27%20r%3D%271.8%27%20fill%3D%27%23fff%27%2F%3E%3Ccircle%20cx%3D%27585%27%20cy%3D%27598%27%20r%3D%279%27%20fill%3D%27url(%23y)%27%2F%3E%3Ccircle%20cx%3D%27585%27%20cy%3D%27598%27%20r%3D%271.5%27%20fill%3D%27%23fff%27%2F%3E%3Ccircle%20cx%3D%27672%27%20cy%3D%27489%27%20r%3D%277%27%20fill%3D%27url(%23y)%27%2F%3E%3Ccircle%20cx%3D%27672%27%20cy%3D%27489%27%20r%3D%271.2%27%20fill%3D%27%23fff%27%2F%3E%3C%2Fsvg%3E") 90px 40px / 760px 760px; }
 :root[data-theme='dark'] .sky::before { background: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20width%3D%27900%27%20height%3D%27900%27%3E%3Cdefs%3E%3CradialGradient%20id%3D%27g%27%3E%3Cstop%20offset%3D%270%27%20stop-color%3D%27%23fff%27%20stop-opacity%3D%27.75%27%2F%3E%3Cstop%20offset%3D%27.35%27%20stop-color%3D%27%23cfdcff%27%20stop-opacity%3D%27.22%27%2F%3E%3Cstop%20offset%3D%271%27%20stop-color%3D%27%23cfdcff%27%20stop-opacity%3D%270%27%2F%3E%3C%2FradialGradient%3E%3CradialGradient%20id%3D%27y%27%3E%3Cstop%20offset%3D%270%27%20stop-color%3D%27%23fff%27%20stop-opacity%3D%27.75%27%2F%3E%3Cstop%20offset%3D%27.35%27%20stop-color%3D%27%23ffe9a8%27%20stop-opacity%3D%27.25%27%2F%3E%3Cstop%20offset%3D%271%27%20stop-color%3D%27%23ffe9a8%27%20stop-opacity%3D%270%27%2F%3E%3C%2FradialGradient%3E%3C%2Fdefs%3E%3Ccircle%20cx%3D%27779%27%20cy%3D%2760%27%20r%3D%279%27%20fill%3D%27url(%23g)%27%2F%3E%3Ccircle%20cx%3D%27779%27%20cy%3D%2760%27%20r%3D%271.5%27%20fill%3D%27%23fff%27%2F%3E%3Cpath%20transform%3D%27translate(779%2060)%27%20d%3D%27M0%20-8.3L1.0%20-1.0L8.3%200L1.0%201.0L0%208.3L-1.0%201.0L-8.3%200L-1.0%20-1.0Z%27%20fill%3D%27%23fff%27%20opacity%3D%27.9%27%2F%3E%3Ccircle%20cx%3D%27702%27%20cy%3D%27825%27%20r%3D%2710%27%20fill%3D%27url(%23y)%27%2F%3E%3Ccircle%20cx%3D%27702%27%20cy%3D%27825%27%20r%3D%271.7%27%20fill%3D%27%23fff%27%2F%3E%3Cpath%20transform%3D%27translate(702%20825)%27%20d%3D%27M0%20-9.3L1.2%20-1.2L9.3%200L1.2%201.2L0%209.3L-1.2%201.2L-9.3%200L-1.2%20-1.2Z%27%20fill%3D%27%23fff%27%20opacity%3D%27.9%27%2F%3E%3Ccircle%20cx%3D%27708%27%20cy%3D%2779%27%20r%3D%279%27%20fill%3D%27url(%23g)%27%2F%3E%3Ccircle%20cx%3D%27708%27%20cy%3D%2779%27%20r%3D%271.5%27%20fill%3D%27%23fff%27%2F%3E%3Cpath%20transform%3D%27translate(708%2079)%27%20d%3D%27M0%20-8.3L1.0%20-1.0L8.3%200L1.0%201.0L0%208.3L-1.0%201.0L-8.3%200L-1.0%20-1.0Z%27%20fill%3D%27%23fff%27%20opacity%3D%27.9%27%2F%3E%3Ccircle%20cx%3D%27652%27%20cy%3D%27866%27%20r%3D%278%27%20fill%3D%27url(%23g)%27%2F%3E%3Ccircle%20cx%3D%27652%27%20cy%3D%27866%27%20r%3D%271.4%27%20fill%3D%27%23fff%27%2F%3E%3Ccircle%20cx%3D%27229%27%20cy%3D%27790%27%20r%3D%278%27%20fill%3D%27url(%23g)%27%2F%3E%3Ccircle%20cx%3D%27229%27%20cy%3D%27790%27%20r%3D%271.3%27%20fill%3D%27%23fff%27%2F%3E%3Ccircle%20cx%3D%27815%27%20cy%3D%2791%27%20r%3D%2712%27%20fill%3D%27url(%23y)%27%2F%3E%3Ccircle%20cx%3D%27815%27%20cy%3D%2791%27%20r%3D%272%27%20fill%3D%27%23fff%27%2F%3E%3Ccircle%20cx%3D%27490%27%20cy%3D%27374%27%20r%3D%277%27%20fill%3D%27url(%23y)%27%2F%3E%3Ccircle%20cx%3D%27490%27%20cy%3D%27374%27%20r%3D%271.2%27%20fill%3D%27%23fff%27%2F%3E%3Ccircle%20cx%3D%27648%27%20cy%3D%27479%27%20r%3D%279%27%20fill%3D%27url(%23g)%27%2F%3E%3Ccircle%20cx%3D%27648%27%20cy%3D%27479%27%20r%3D%271.5%27%20fill%3D%27%23fff%27%2F%3E%3Ccircle%20cx%3D%27688%27%20cy%3D%27676%27%20r%3D%2712%27%20fill%3D%27url(%23y)%27%2F%3E%3Ccircle%20cx%3D%27688%27%20cy%3D%27676%27%20r%3D%272%27%20fill%3D%27%23fff%27%2F%3E%3Ccircle%20cx%3D%27498%27%20cy%3D%27240%27%20r%3D%277%27%20fill%3D%27url(%23g)%27%2F%3E%3Ccircle%20cx%3D%27498%27%20cy%3D%27240%27%20r%3D%271.1%27%20fill%3D%27%23fff%27%2F%3E%3Ccircle%20cx%3D%27803%27%20cy%3D%27581%27%20r%3D%277%27%20fill%3D%27url(%23y)%27%2F%3E%3Ccircle%20cx%3D%27803%27%20cy%3D%27581%27%20r%3D%271.2%27%20fill%3D%27%23fff%27%2F%3E%3Ccircle%20cx%3D%27580%27%20cy%3D%27325%27%20r%3D%279%27%20fill%3D%27url(%23g)%27%2F%3E%3Ccircle%20cx%3D%27580%27%20cy%3D%27325%27%20r%3D%271.5%27%20fill%3D%27%23fff%27%2F%3E%3Ccircle%20cx%3D%27563%27%20cy%3D%27755%27%20r%3D%2712%27%20fill%3D%27url(%23y)%27%2F%3E%3Ccircle%20cx%3D%27563%27%20cy%3D%27755%27%20r%3D%272%27%20fill%3D%27%23fff%27%2F%3E%3C%2Fsvg%3E") 380px 300px / 900px 900px; }
 .sky { position: fixed; inset: 0; z-index: -1; pointer-events: none; overflow: hidden; }
+/* Day sky: deeper blue at the top, pale at the horizon. */
+:root:not([data-theme='dark']) .sky { background: linear-gradient(180deg, #bfe0ff, #eef7ff 90%); }
 /* Sun by day, moon by night, in the top right corner of every section. */
 .orb { position: absolute; top: calc(var(--nav-h) + 22px); right: clamp(10px, 2vw, 30px); width: clamp(38px, 4.4vw, 60px); aspect-ratio: 1; border-radius: 50%; background: var(--yellow); border: 2px solid var(--edge); box-shadow: 0 0 0 8px #f9c22e33, 0 0 0 18px #f9c22e1a; }
 :root[data-theme='dark'] .orb { background: #f3ede2; border-color: transparent; box-shadow: inset -10px -6px 0 #d3ccbd, 0 0 26px 6px #dfe7ff55; }
 .js-motion .orb { animation: orb-pulse 4s ease-in-out infinite alternate; }
 @keyframes orb-pulse { to { transform: scale(1.06); } }
 /* Daytime clouds drifting across the page. */
-.sky b { position: absolute; left: 0; width: var(--w, 120px); height: calc(var(--w, 120px) * .26); border-radius: 999px; background: #fffdf6; border: 2px solid var(--edge); opacity: .5; transform: translateX(var(--x0, 20vw)); }
-.sky b::before { content: ''; position: absolute; left: 22%; bottom: 60%; width: 42%; height: 110%; border-radius: 999px 999px 0 0; background: inherit; border: 2px solid var(--edge); border-bottom: 0; }
+.sky b { position: absolute; left: 0; width: var(--w, 120px); height: calc(var(--w, 120px) * .26); border-radius: 999px; background: #fff; opacity: .7; transform: translateX(var(--x0, 20vw)); }
+.sky b::before { content: ''; position: absolute; left: 22%; bottom: 60%; width: 42%; height: 110%; border-radius: 999px 999px 0 0; background: inherit; }
 .sky b:nth-of-type(1) { --w: clamp(90px, 12vw, 170px); --x0: 12vw; top: 16%; }
 .sky b:nth-of-type(2) { --w: clamp(60px, 8vw, 110px); --x0: 62vw; top: 38%; }
 .sky b:nth-of-type(3) { --w: clamp(100px, 14vw, 200px); --x0: 78vw; top: 64%; }
