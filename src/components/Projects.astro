@@ -105,7 +105,7 @@ const kinds = ['cobalt', 'orange', 'green'];
   .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   #projects { overflow: clip; }
   .list { display: grid; gap: clamp(2rem, 4vw, 3rem); }
-  .proj { --c: var(--cobalt); --t: #fff; position: relative; background: var(--surface); border: 2px solid var(--edge); border-radius: 10px; box-shadow: 7px 7px 0 var(--edge); }
+  .proj { --c: var(--cobalt); --t: #fff; position: relative; background: var(--surface); border: 2px solid var(--edge); border-radius: 10px; box-shadow: var(--card-shadow, 7px 7px 0 var(--edge)); }
   /* The background sits on the inner box so the 'lights off' filter darkens it too. */
   .proj__in { position: relative; border-radius: 8px; overflow: hidden; background: var(--surface); }
 
@@ -130,7 +130,7 @@ const kinds = ['cobalt', 'orange', 'green'];
   .proj.is-open .door--r { transform: rotateY(104deg); }
 
   /* Chain lock: the shackle pops, the padlock drops and the two chain halves fall away. */
-  .lock { position: absolute; z-index: 3; left: 50%; top: clamp(170px, 22vw, 260px); display: flex; align-items: center; transform: translateX(-50%); color: #d9d4c8; filter: drop-shadow(3px 4px 0 var(--edge)); }
+  .lock { position: absolute; z-index: 3; left: 50%; top: clamp(170px, 22vw, 260px); display: flex; align-items: center; transform: translateX(-50%); color: #d9d4c8; filter: drop-shadow(var(--drop, 3px 4px 0 var(--edge))); }
   .chain { width: clamp(84px, 13vw, 150px); height: auto; overflow: visible; }
   .chain rect { fill: none; stroke: currentColor; stroke-width: 4; }
   .chain--l { transform-origin: 0 50%; } .chain--r { transform-origin: 100% 50%; }

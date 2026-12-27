@@ -81,14 +81,14 @@ const pts = Array.from({ length: 121 }, (_, i) => {
   .route { position: absolute; left: 0; top: 0; bottom: 0; width: var(--rw); }
   .route > svg { position: absolute; inset: 0; width: 100%; height: 100%; }
   .route > svg path { fill: none; stroke: var(--blue-ink); stroke-width: 3; stroke-dasharray: 9 9; stroke-linecap: round; vector-effect: non-scaling-stroke; }
-  .vessel { position: absolute; left: calc(50% + var(--x) * 26.7%); top: calc(var(--t) * 100%); width: 46px; margin: -18px 0 0 -23px; transform: rotate(calc(var(--x) * -8deg)); filter: drop-shadow(3px 3px 0 var(--edge)); z-index: 2; }
+  .vessel { position: absolute; left: calc(50% + var(--x) * 26.7%); top: calc(var(--t) * 100%); width: 46px; margin: -18px 0 0 -23px; transform: rotate(calc(var(--x) * -8deg)); filter: drop-shadow(var(--drop, 3px 3px 0 var(--edge))); z-index: 2; }
   .vessel svg { display: block; width: 100%; height: auto; overflow: visible; }
   .vessel path { fill: var(--cobalt); stroke: var(--edge); stroke-width: 2; stroke-linejoin: round; }
   .vessel rect { fill: var(--orange); stroke: var(--edge); stroke-width: 2; }
   .vessel .b2 { fill: var(--yellow); } .vessel .b3 { fill: var(--green); }
 
   .legs { list-style: none; margin: 0; padding: 0; display: grid; gap: clamp(2.5rem, 5vw, 4rem); }
-  .leg { position: relative; display: grid; grid-template-columns: minmax(0, 13rem) minmax(0, 1fr); gap: clamp(1.2rem, 3vw, 3rem); padding: 1.6rem clamp(1rem, 2.5vw, 2rem) 1.8rem; background: var(--bg); border: 2px solid var(--edge); border-radius: 10px; box-shadow: 6px 6px 0 var(--edge); }
+  .leg { position: relative; display: grid; grid-template-columns: minmax(0, 13rem) minmax(0, 1fr); gap: clamp(1.2rem, 3vw, 3rem); padding: 1.6rem clamp(1rem, 2.5vw, 2rem) 1.8rem; background: var(--paper, var(--bg)); border: 2px solid var(--edge); border-radius: 10px; box-shadow: var(--card-shadow, 6px 6px 0 var(--edge)); }
   .port { position: absolute; left: calc(-1.6rem - var(--rw) / 2 - 20px); top: 1.4rem; width: 40px; height: 40px; display: grid; place-items: center; background: var(--yellow); border: 2px solid var(--edge); border-radius: 50%; z-index: 1; }
   .port svg { width: 22px; height: 22px; fill: none; stroke: #15120f; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
   .port--next { background: var(--orange); }
@@ -118,7 +118,7 @@ const pts = Array.from({ length: 121 }, (_, i) => {
     .port { left: calc(-.9rem - var(--rw) / 2 - 15px); width: 30px; height: 30px; top: 1.2rem; }
     .port svg { width: 16px; height: 16px; }
     .vessel { width: 34px; margin: -14px 0 0 -17px; }
-    .leg { padding: 1.2rem .9rem 1.4rem; box-shadow: 4px 4px 0 var(--edge); }
+    .leg { padding: 1.2rem .9rem 1.4rem; box-shadow: var(--card-shadow, 4px 4px 0 var(--edge)); }
     .impact li { grid-template-columns: 5.2rem 1fr; }
     .impact strong { font-size: 1.8rem; }
     .rose { opacity: .3; }
